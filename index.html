@@ -272,7 +272,7 @@ async function load(){
  results.forEach((r,i)=>{if(r.status==="fulfilled"){ok++;all.push(...r.value);}else failed.push(allowedSources[i].name);});
  const seen=new Set();articles=all.filter(a=>{const k=a.link.split("?")[0];if(seen.has(k))return false;seen.add(k);return true;}).sort((a,b)=>b.date-a.date);
  $("totalCount").textContent=articles.length.toLocaleString("ko-KR");$("sourceCount").textContent=ok+" / "+allowedSources.length;$("lastUpdated").textContent=new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
- const opts=[...new Set(articles.map(a=>a.source))].sort((a,b)=>a.localeCompare(b,"ko"));
+ const opts=[...new Set(allowedSources.map(s=>s.name))].sort((a,b)=>a.localeCompare(b,"ko"));
  const old=$("sourceFilter").value;$("sourceFilter").innerHTML='<option value="all">전체 언론사</option>'+opts.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join("");$("sourceFilter").value=opts.includes(old)?old:"all";
  $("status").className="status "+(ok?"good":"bad");
  $("status").textContent=ok?`${ok}개 언론사 연결 성공 · ${articles.length}개 기사 수집${failed.length?" · 연결 실패: "+failed.join(", "):""}`:"뉴스 피드를 가져오지 못했습니다. 인터넷 연결 또는 외부 RSS 중계 서비스 상태를 확인해 주세요.";
