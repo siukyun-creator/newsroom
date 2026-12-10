@@ -322,10 +322,13 @@ async function load(){
  const old=$("sourceFilter").value;$("sourceFilter").innerHTML='<option value="all">전체 언론사</option>'+opts.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join("");$("sourceFilter").value=opts.includes(old)?old:"all";
  $("status").className="status "+(ok?"good":"bad");
  $("status").textContent=ok?`${ok}개 언론사 연결 성공 · ${articles.length}개 기사 수집${failed.length?" · 연결 실패: "+failed.join(", "):""}`:"뉴스 피드를 가져오지 못했습니다. 인터넷 연결 또는 외부 RSS 중계 서비스 상태를 확인해 주세요.";
- renderRecommendations(); render();bindFavoriteButtons($("newsGrid"));bindFavoriteButtons($("favoriteGrid"));busy=false;$("refresh").disabled=false;$("refresh").textContent="↻ 새로고침";
+ renderRecommendations(); render();busy=false;$("refresh").disabled=false;$("refresh").textContent="↻ 새로고침";
 }
 $("refresh").addEventListener("click",load);$("search").addEventListener("input",render);$("sourceFilter").addEventListener("change",render);
 $("scopeTabs").addEventListener("click",e=>{const b=e.target.closest("[data-scope]");if(!b)return;activeScope=b.dataset.scope;render();});
+function handleFavoriteClick(e){const b=e.target.closest("[data-fav]");if(b)toggleFavorite(b.dataset.fav);}
+$("newsGrid").addEventListener("click",handleFavoriteClick);
+$("favoriteGrid").addEventListener("click",handleFavoriteClick);
 renderTabs();load();setInterval(()=>{if(!busy)load();},5*60*1000);
 </script>
 </body>
