@@ -194,7 +194,7 @@ function parseFeed(xml,source){
  }).filter(Boolean);
 }
 async function fetchMBC(source){
- // MBC 공식 뉴스 사이트의 분야별 기사 목록 페이지에서 직접 기사 링크를 읽습니다.
+ // MBC 공식 뉴스 분야별 기사 목록에서 기사 링크와 제목을 직접 수집합니다.
  const year=new Date().getFullYear();
  const sections=["politics","econo","society","world","culture","sports"];
  const pages=await Promise.allSettled(sections.map(async section=>{
@@ -206,12 +206,13 @@ async function fetchMBC(source){
   const doc=new DOMParser().parseFromString(html,"text/html");
   const found=[];
   for(const a of doc.querySelectorAll("a[href]")){
-   const link=new URL(a.getAttribute("href"),pageUrl).href;
-   if(!/^https:\/\/imnews\.imbc\.com\/news\/\d{4}\/[a-z]+\/\d+_\d+\.html(?:[?#].*)?$/i.test(link))continue;
-   const titleNode=a.querySelector("strong,h2,h3,h4,.tit,.title");
-   const title=plain(titleNode?.textContent||a.textContent);
-   if(!title||title.length<8||title.length>180)continue;
+   let link;
+   try{link=new URL(a.getAttribute("href"),pageUrl).href;}catch{continue;}
+   // 실제 MBC 기사 주소에는 /article/ 경로가 포함됩니다.
+   if(!/^https:\/\/imnews\.imbc\.com\/news\/\d{4}\/[a-z0-9_-]+\/article\/\d+_\d+\.html(?:[?#].*)?$/i.test(link))continue;
    const card=a.closest("li,article")||a.parentElement?.parentElement||a;
+   const title=plain(a.querySelector("strong,h2,h3,h4,.tit,.title")?.textContent||a.textContent);
+   if(!title||title.length<8||title.length>180)continue;
    const cardText=plain(card.textContent);
    const desc=cardText.replace(title,"").slice(0,520);
    const dateMatch=cardText.match(/20\d{2}[.\/-]\d{1,2}[.\/-]\d{1,2}/);
@@ -220,9 +221,12 @@ async function fetchMBC(source){
   }
   return found;
  }));
- const result=pages.filter(x=>x.status==="fulfilled").flatMap(x=>x.value);
- if(!pages.some(x=>x.status==="fulfilled"))throw Error("MBC 공식 기사 목록을 불러오지 못했습니다.");
- return result;
+ const successful=pages.filter(x=>x.status==="fulfilled");
+ const result=successful.flatMap(x=>x.value);
+ const unique=[...new Map(result.map(a=>[a.link.split("?")[0],a])).values()];
+ if(!successful.length)throw Error("MBC 공식 기사 목록을 불러오지 못했습니다.");
+ if(!unique.length)throw Error("MBC 공식 페이지는 열렸지만 기사 추출 결과가 0건입니다.");
+ return unique;
 }
 async function fetchSource(source){
  if(source.html)return fetchMBC(source);
