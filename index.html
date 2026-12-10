@@ -26,6 +26,16 @@ h1{font-size:clamp(36px,5vw,52px);letter-spacing:-.07em;line-height:1.04;margin:
 .tabs{display:flex;gap:5px;flex-wrap:wrap}
 .tab{border:0;border-radius:10px;background:transparent;padding:10px 14px;color:#68768a;font-size:12px;font-weight:750;cursor:pointer;transition:.15s}
 .tab:hover{background:#f5f7fb}.tab.active{background:var(--blue-soft);color:#245ec5}
+.scope-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.scope-tab{border:1px solid var(--line);background:#fff;color:#5e6d82;border-radius:10px;padding:9px 15px;font-size:12px;font-weight:800;cursor:pointer}
+.scope-tab.active{background:#173b70;color:#fff;border-color:#173b70}
+.favorite-btn{border:1px solid #e5eaf2;background:#fff;color:#718096;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+.favorite-btn.active{background:#fff7df;border-color:#f3d47a;color:#9a6900}
+.favorite-section{margin:0 0 20px}
+.favorite-section .sectionhead{margin-top:0}
+.favorite-section .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.favorite-section .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.favorite-section .grid{grid-template-columns:1fr}}
 .tools{display:flex;gap:8px;align-items:center;margin-top:12px}
 .search{flex:1;min-width:120px;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:12px;outline:none;background:#fbfcfe}
 .search:focus{border-color:#a7c1f1;box-shadow:0 0 0 3px #326fe014}
@@ -89,6 +99,12 @@ select{border:1px solid var(--line);background:#fff;border-radius:10px;padding:1
  <div class="stat"><span>마지막 업데이트</span><b id="lastUpdated" style="font-size:14px">대기 중</b></div>
 </section>
 <section class="toolbar">
+ <div class="scope-tabs" id="scopeTabs">
+  <button class="scope-tab active" data-scope="all">전체</button>
+  <button class="scope-tab" data-scope="domestic">국내뉴스</button>
+  <button class="scope-tab" data-scope="overseas">해외뉴스</button>
+  <button class="scope-tab" data-scope="favorites">★ 즐겨찾기</button>
+ </div>
  <div class="tabs" id="tabs"></div>
  <div class="tools">
   <input id="search" class="search" placeholder="기사 제목 또는 언론사 검색..." autocomplete="off">
@@ -98,6 +114,10 @@ select{border:1px solid var(--line);background:#fff;border-radius:10px;padding:1
 </section>
 <div id="status" class="status">뉴스 피드 연결을 준비하고 있어요.</div>
 <section class="recommend"><div class="rec-head"><div><div class="rec-kicker">DAILY NEWS PICKS</div><h2>분야별 오늘의 추천 기사</h2></div><span style="font-size:10px;color:var(--muted)">분야별 최대 2개</span></div><p class="rec-note">각 분야의 기사 내용과 최신성을 기준으로 자동 추천합니다. 제목을 누르면 언론사 원문이 열립니다.</p><div class="rec-groups" id="recommendGrid"><div class="rec-empty">뉴스를 불러오면 분야별 추천 기사를 보여드릴게요.</div></div></section>
+<section class="favorite-section" id="favoriteSection" hidden>
+ <div class="sectionhead"><h2>★ 즐겨찾기한 기사</h2><span class="count" id="favoriteCount">0개</span></div>
+ <section class="grid" id="favoriteGrid"></section>
+</section>
 <div class="sectionhead"><h2 id="sectionTitle">최신 기사</h2><span class="count" id="visibleCount">0개 기사</span></div>
 <section class="grid" id="newsGrid"><div class="empty">뉴스를 불러오는 중입니다.</div></section>
 <div class="footer">기사는 각 언론사의 RSS 공개 피드를 통해 제공됩니다. 제목을 누르면 해당 언론사의 원문으로 이동합니다.<br>RSS 제공 여부 및 외부 연결 상태에 따라 일부 언론사의 기사는 표시되지 않을 수 있습니다. 기사 분류와 추천은 기사 제목·본문의 내용 및 최신성을 기준으로 자동 계산합니다.</div>
@@ -130,7 +150,14 @@ const SOURCES = [
 // 현재 등록된 RSS 목록에는 그런 매체로 확인된 곳이 없어 임의 제외하지 않습니다.
 const EXCLUDED_SOURCES = new Set([]);
 const CATEGORIES=["전체","정치","경제","사회","세계","IT·과학","문화·연예","스포츠","지역","기타"];
-let articles=[],activeCategory="전체",busy=false;
+let articles=[],activeCategory="전체",activeScope="all",busy=false;
+const FAVORITES_KEY="newsroom_favorites_v1";
+let favorites=new Set();
+try{favorites=new Set(JSON.parse(localStorage.getItem(FAVORITES_KEY)||"[]"));}catch{favorites=new Set();}
+function saveFavorites(){try{localStorage.setItem(FAVORITES_KEY,JSON.stringify([...favorites]));}catch{}}
+function articleKey(a){return String(a.link||"").split("?")[0];}
+function isOverseas(a){return a.category==="세계";}
+function toggleFavorite(key){if(favorites.has(key))favorites.delete(key);else favorites.add(key);saveFavorites();render();}
 const $=id=>document.getElementById(id);
 $("dateText").textContent=new Intl.DateTimeFormat("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"long"}).format(new Date());
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -263,10 +290,24 @@ function renderTabs(){
 }
 function render(){
  const q=$("search").value.trim().toLowerCase(),src=$("sourceFilter").value;
- const filtered=articles.filter(a=>(activeCategory==="전체"||a.category===activeCategory)&&(src==="all"||a.source===src)&&(!q||(a.title+" "+a.desc+" "+a.source).toLowerCase().includes(q)));
+ const matches=a=>(activeCategory==="전체"||a.category===activeCategory)&&(src==="all"||a.source===src)&&(!q||(a.title+" "+a.desc+" "+a.source).toLowerCase().includes(q));
+ const scoped=articles.filter(a=>activeScope==="all"||activeScope==="favorites"&&favorites.has(articleKey(a))||activeScope==="domestic"&&!isOverseas(a)||activeScope==="overseas"&&isOverseas(a));
+ const filtered=scoped.filter(matches).sort((a,b)=>Number(favorites.has(articleKey(b)))-Number(favorites.has(articleKey(a)))||b.date-a.date);
+ const favoriteArticles=articles.filter(a=>favorites.has(articleKey(a))).sort((a,b)=>b.date-a.date);
+ $("favoriteSection").hidden=activeScope==="favorites"||favoriteArticles.length===0;
+ $("favoriteCount").textContent=favoriteArticles.length+"개";
+ $("favoriteGrid").innerHTML=favoriteArticles.length?favoriteArticles.map(a=>renderArticleCard(a)).join(""):'<div class="empty">즐겨찾기한 기사가 없습니다.</div>';
+ $("scopeTabs").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.scope===activeScope));
  $("sectionTitle").textContent=activeCategory==="전체"?"최신 기사":activeCategory+" 뉴스";
  $("visibleCount").textContent=filtered.length.toLocaleString("ko-KR")+"개 기사";
- $("newsGrid").innerHTML=filtered.length?filtered.map(a=>`<article class="card"><div class="meta"><span class="tag">${esc(a.category)}</span><span class="source">${esc(a.source)}</span><span>·</span><span>${esc(a.date.toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}))}</span></div><h3><a class="headline-link" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a></h3>${a.desc?`<p class="desc">${esc(a.desc)}</p>`:""}<div class="cardfoot"><span class="source">${esc(a.source)}</span><a class="read" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">기사 전체 보기 ↗</a></div></article>`).join(""):`<div class="empty">조건에 맞는 기사가 없습니다.<br>다른 분류나 검색어를 선택해 보세요.</div>`;
+ $("newsGrid").innerHTML=filtered.length?filtered.map(a=>renderArticleCard(a)).join(""):`<div class="empty">조건에 맞는 기사가 없습니다.<br>다른 분류나 검색어를 선택해 보세요.</div>`;
+}
+function renderArticleCard(a){
+ const key=articleKey(a),saved=favorites.has(key);
+ return `<article class="card"><div class="meta"><span class="tag">${esc(a.category)}</span><span class="source">${esc(a.source)}</span><span>·</span><span>${esc(a.date.toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}))}</span></div><h3><a class="headline-link" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a></h3>${a.desc?`<p class="desc">${esc(a.desc)}</p>`:""}<div class="cardfoot"><button class="favorite-btn ${saved?"active":""}" data-fav="${esc(key)}">${saved?"★ 저장됨":"☆ 즐겨찾기"}</button><a class="read" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">기사 전체 보기 ↗</a></div></article>`;
+}
+function bindFavoriteButtons(root){
+ root.querySelectorAll("[data-fav]").forEach(b=>b.addEventListener("click",()=>toggleFavorite(b.dataset.fav)));
 }
 async function load(){
  if(busy)return;busy=true;$("refresh").disabled=true;$("refresh").textContent="불러오는 중…";
@@ -281,9 +322,10 @@ async function load(){
  const old=$("sourceFilter").value;$("sourceFilter").innerHTML='<option value="all">전체 언론사</option>'+opts.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join("");$("sourceFilter").value=opts.includes(old)?old:"all";
  $("status").className="status "+(ok?"good":"bad");
  $("status").textContent=ok?`${ok}개 언론사 연결 성공 · ${articles.length}개 기사 수집${failed.length?" · 연결 실패: "+failed.join(", "):""}`:"뉴스 피드를 가져오지 못했습니다. 인터넷 연결 또는 외부 RSS 중계 서비스 상태를 확인해 주세요.";
- renderRecommendations(); render();busy=false;$("refresh").disabled=false;$("refresh").textContent="↻ 새로고침";
+ renderRecommendations(); render();bindFavoriteButtons($("newsGrid"));bindFavoriteButtons($("favoriteGrid"));busy=false;$("refresh").disabled=false;$("refresh").textContent="↻ 새로고침";
 }
 $("refresh").addEventListener("click",load);$("search").addEventListener("input",render);$("sourceFilter").addEventListener("change",render);
+$("scopeTabs").addEventListener("click",e=>{const b=e.target.closest("[data-scope]");if(!b)return;activeScope=b.dataset.scope;render();});
 renderTabs();load();setInterval(()=>{if(!busy)load();},5*60*1000);
 </script>
 </body>
