@@ -144,7 +144,13 @@ const SOURCES = [
  {name:"연합뉴스TV",url:"https://www.yonhapnewstv.co.kr/browse/feed/"},
  {name:"노컷뉴스",url:"https://rss.nocutnews.co.kr/news/news.xml"},
  {name:"블로터",url:"https://cdn.bloter.net/rss/gns_allArticle.xml",fallback:"IT·과학"},
- {name:"바이라인네트워크",url:"https://byline.network/feed/",fallback:"IT·과학"}
+ {name:"바이라인네트워크",url:"https://byline.network/feed/",fallback:"IT·과학"},
+ {name:"BBC News",url:"https://feeds.bbci.co.uk/news/world/rss.xml",overseas:true},
+ {name:"The Guardian",url:"https://www.theguardian.com/world/rss",overseas:true},
+ {name:"Al Jazeera",url:"https://www.aljazeera.com/xml/rss/all.xml",overseas:true},
+ {name:"Deutsche Welle",url:"https://rss.dw.com/xml/rss-en-all",overseas:true},
+ {name:"France 24",url:"https://www.france24.com/en/rss",overseas:true},
+ {name:"Sky News",url:"https://feeds.skynews.com/feeds/rss/world.xml",overseas:true}
 ];
 // 신뢰할 수 있는 근거로 극우 성향이 명확히 확인된 매체만 제외합니다.
 // 현재 등록된 RSS 목록에는 그런 매체로 확인된 곳이 없어 임의 제외하지 않습니다.
@@ -156,17 +162,7 @@ let favorites=new Set();
 try{favorites=new Set(JSON.parse(localStorage.getItem(FAVORITES_KEY)||"[]"));}catch{favorites=new Set();}
 function saveFavorites(){try{localStorage.setItem(FAVORITES_KEY,JSON.stringify([...favorites]));}catch{}}
 function articleKey(a){return String(a.link||"").split("?")[0];}
-function isOverseas(a){
- // '세계' 카테고리만으로 판단하지 않고, 기사 제목·요약의 실제 해외 지역/기관과 국내 사건 단서를 비교합니다.
- const title=String(a.title||"").toLowerCase();
- const desc=String(a.desc||"").toLowerCase();
- const foreignTerms=["미국","중국","일본","러시아","우크라이나","영국","프랑스","독일","이탈리아","스페인","캐나다","멕시코","브라질","아르헨티나","호주","인도","파키스탄","이스라엘","이란","이라크","사우디","카타르","튀르키예","대만","타이완","홍콩","싱가포르","태국","베트남","필리핀","인도네시아","말레이시아","북한","유럽연합","유엔","나토","백악관","워싱턴","뉴욕","베이징","도쿄","모스크바","런던","파리","브뤼셀","국제형사재판소","해외","외국","외신","현지"];
- const domesticTerms=["국회","대통령실","용산","국내","서울시","부산시","광주시","전남도","전북도","경찰청","검찰청","대법원","헌법재판소","교육부","보건복지부","기획재정부","한국은행","코스피","코스닥","원화","한국 기업","한국 정부","지방자치단체","시의회","도의회"];
- const score=(terms,weight)=>terms.reduce((n,w)=>n+(title.includes(w)?weight:0)+(desc.includes(w)?1:0),0);
- const foreign=score(foreignTerms,2);
- const domestic=score(domesticTerms,2);
- return foreign>=2&&foreign>domestic;
-}
+function isOverseas(a){return a.isOverseas===true;}
 function toggleFavorite(key){if(favorites.has(key))favorites.delete(key);else favorites.add(key);saveFavorites();render();}
 const $=id=>document.getElementById(id);
 $("dateText").textContent=new Intl.DateTimeFormat("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"long"}).format(new Date());
@@ -228,7 +224,7 @@ function parseFeed(xml,source){
   const dateText=getText(n,["pubDate","published","updated","date"]);
   const date=dateText?new Date(dateText):new Date();
   if(!title||!/^https?:\/\//i.test(link))return null;
-  return {title,link,desc,source:source.name,date:Number.isNaN(date.getTime())?new Date():date,category:classify(title,desc,source.fallback)};
+  return {title,link,desc,source:source.name,isOverseas:!!source.overseas,date:Number.isNaN(date.getTime())?new Date():date,category:classify(title,desc,source.fallback)};
  }).filter(Boolean);
 }
 async function fetchMBC(source){
@@ -255,7 +251,7 @@ async function fetchMBC(source){
    const desc=cardText.replace(title,"").slice(0,520);
    const dateMatch=cardText.match(/20\d{2}[.\/-]\d{1,2}[.\/-]\d{1,2}/);
    const date=dateMatch?new Date(dateMatch[0].replace(/[.]/g,"-")):new Date();
-   found.push({title,link,desc,source:source.name,date:Number.isNaN(date.getTime())?new Date():date,category:classify(title,desc)});
+   found.push({title,link,desc,source:source.name,isOverseas:false,date:Number.isNaN(date.getTime())?new Date():date,category:classify(title,desc)});
   }
   return found;
  }));
