@@ -209,7 +209,7 @@ async function fetchMBC(source){
    let link;
    try{link=new URL(a.getAttribute("href"),pageUrl).href;}catch{continue;}
    // 실제 MBC 기사 주소에는 /article/ 경로가 포함됩니다.
-   if(!/^https:\/\/imnews\.imbc\.com\/news\/\d{4}\/[a-z0-9_-]+\/article\/\d+_\d+\.html(?:[?#].*)?$/i.test(link))continue;
+   if(!/^https:\/\/imnews\.imbc\.com\/news\/\d{4}\/[a-z0-9_-]+\/(?:article\/)?\d+_\d+\.html(?:[?#].*)?$/i.test(link))continue;
    const card=a.closest("li,article")||a.parentElement?.parentElement||a;
    const title=plain(a.querySelector("strong,h2,h3,h4,.tit,.title")?.textContent||a.textContent);
    if(!title||title.length<8||title.length>180)continue;
