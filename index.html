@@ -282,7 +282,8 @@ function recommendationScore(a){
 }
 function renderRecommendations(){
  const categories=CATEGORIES.filter(c=>c!=="전체"&&c!=="기타");
- const ranked=articles.map(a=>({...a,score:recommendationScore(a)})).sort((a,b)=>b.score-a.score);
+ const recommendationArticles=articles.filter(a=>activeScope==="overseas"?isOverseas(a):activeScope==="domestic"?!isOverseas(a):true);
+ const ranked=recommendationArticles.map(a=>({...a,score:recommendationScore(a)})).sort((a,b)=>b.score-a.score);
  const groups=categories.map(category=>{
   const picks=ranked.filter(a=>a.category===category).slice(0,2);
   if(!picks.length)return "";
@@ -295,12 +296,18 @@ function renderTabs(){
  $("tabs").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{activeCategory=b.dataset.cat;renderTabs();render();}));
 }
 function render(){
- const q=$("search").value.trim().toLowerCase(),src=$("sourceFilter").value;
+ const q=$("search").value.trim().toLowerCase();
+ const sourcePool=activeScope==="overseas"?SOURCES.filter(s=>s.overseas):activeScope==="domestic"?SOURCES.filter(s=>!s.overseas):SOURCES;
+ const sourceNames=[...new Set(sourcePool.map(s=>s.name))].sort((a,b)=>a.localeCompare(b,"ko"));
+ const currentSource=$("sourceFilter").value;
+ $("sourceFilter").innerHTML='<option value="all">전체 언론사</option>'+sourceNames.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join("");
+ if(currentSource!=="all"&&!sourceNames.includes(currentSource))$("sourceFilter").value="all";
+ const src=$("sourceFilter").value;
  const matches=a=>(activeCategory==="전체"||a.category===activeCategory)&&(src==="all"||a.source===src)&&(!q||(a.title+" "+a.desc+" "+a.source).toLowerCase().includes(q));
  const scoped=articles.filter(a=>activeScope==="all"||activeScope==="favorites"&&favorites.has(articleKey(a))||activeScope==="domestic"&&!isOverseas(a)||activeScope==="overseas"&&isOverseas(a));
  const filtered=scoped.filter(matches).sort((a,b)=>Number(favorites.has(articleKey(b)))-Number(favorites.has(articleKey(a)))||b.date-a.date);
  const favoriteArticles=articles.filter(a=>favorites.has(articleKey(a))).sort((a,b)=>b.date-a.date);
- $("favoriteSection").hidden=activeScope==="favorites"||favoriteArticles.length===0;
+ $("favoriteSection").hidden=activeScope==="favorites"||activeScope==="overseas"||favoriteArticles.length===0;
  $("favoriteCount").textContent=favoriteArticles.length+"개";
  $("favoriteGrid").innerHTML=favoriteArticles.length?favoriteArticles.map(a=>renderArticleCard(a)).join(""):'<div class="empty">즐겨찾기한 기사가 없습니다.</div>';
  $("scopeTabs").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.scope===activeScope));
@@ -331,7 +338,7 @@ async function load(){
  renderRecommendations(); render();busy=false;$("refresh").disabled=false;$("refresh").textContent="↻ 새로고침";
 }
 $("refresh").addEventListener("click",load);$("search").addEventListener("input",render);$("sourceFilter").addEventListener("change",render);
-$("scopeTabs").addEventListener("click",e=>{const b=e.target.closest("[data-scope]");if(!b)return;activeScope=b.dataset.scope;render();});
+$("scopeTabs").addEventListener("click",e=>{const b=e.target.closest("[data-scope]");if(!b)return;activeScope=b.dataset.scope;renderRecommendations();render();});
 function handleFavoriteClick(e){const b=e.target.closest("[data-fav]");if(b)toggleFavorite(b.dataset.fav);}
 $("newsGrid").addEventListener("click",handleFavoriteClick);
 $("favoriteGrid").addEventListener("click",handleFavoriteClick);
