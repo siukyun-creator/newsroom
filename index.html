@@ -156,13 +156,14 @@ const SOURCES = [
 // 현재 등록된 RSS 목록에는 그런 매체로 확인된 곳이 없어 임의 제외하지 않습니다.
 const EXCLUDED_SOURCES = new Set([]);
 const CATEGORIES=["전체","정치","경제","사회","세계","IT·과학","문화·연예","스포츠","지역","기타"];
-let articles=[],activeCategory="전체",activeScope="all",busy=false;
+let articles=[],activeCategory="전체",activeScope="all",busy=false,connectedSourceNames=new Set();
 const FAVORITES_KEY="newsroom_favorites_v1";
 let favorites=new Set();
 try{favorites=new Set(JSON.parse(localStorage.getItem(FAVORITES_KEY)||"[]"));}catch{favorites=new Set();}
 function saveFavorites(){try{localStorage.setItem(FAVORITES_KEY,JSON.stringify([...favorites]));}catch{}}
 function articleKey(a){return String(a.link||"").split("?")[0];}
-function isOverseas(a){return a.isOverseas===true;}
+const OVERSEAS_SOURCES=new Set(["BBC News","The Guardian","Al Jazeera","Deutsche Welle","France 24","Sky News"]);
+function isOverseas(a){return OVERSEAS_SOURCES.has(a.source);}
 function toggleFavorite(key){if(favorites.has(key))favorites.delete(key);else favorites.add(key);saveFavorites();render();}
 const $=id=>document.getElementById(id);
 $("dateText").textContent=new Intl.DateTimeFormat("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"long"}).format(new Date());
@@ -298,7 +299,9 @@ function renderTabs(){
 function render(){
  const q=$("search").value.trim().toLowerCase();
  const sourcePool=activeScope==="overseas"?SOURCES.filter(s=>s.overseas):activeScope==="domestic"?SOURCES.filter(s=>!s.overseas):SOURCES;
- const sourceNames=[...new Set(sourcePool.map(s=>s.name))].sort((a,b)=>a.localeCompare(b,"ko"));
+ const connectedInScope=sourcePool.filter(s=>connectedSourceNames.has(s.name));
+ $("sourceCount").textContent=connectedInScope.length+" / "+sourcePool.length;
+ const sourceNames=[...new Set((connectedSourceNames.size?connectedInScope:sourcePool).map(s=>s.name))].sort((a,b)=>a.localeCompare(b,"ko"));
  const currentSource=$("sourceFilter").value;
  $("sourceFilter").innerHTML='<option value="all">전체 언론사</option>'+sourceNames.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join("");
  if(currentSource!=="all"&&!sourceNames.includes(currentSource))$("sourceFilter").value="all";
@@ -328,10 +331,11 @@ async function load(){
  const allowedSources=SOURCES.filter(s=>!EXCLUDED_SOURCES.has(s.name));
  const results=await Promise.allSettled(allowedSources.map(fetchSource));
  let all=[],ok=0,failed=[];
- results.forEach((r,i)=>{if(r.status==="fulfilled"){ok++;all.push(...r.value);}else failed.push(allowedSources[i].name);});
+ connectedSourceNames=new Set();
+ results.forEach((r,i)=>{if(r.status==="fulfilled"){ok++;connectedSourceNames.add(allowedSources[i].name);all.push(...r.value);}else failed.push(allowedSources[i].name);});
  const seen=new Set();articles=all.filter(a=>{const k=a.link.split("?")[0];if(seen.has(k))return false;seen.add(k);return true;}).sort((a,b)=>b.date-a.date);
  $("totalCount").textContent=articles.length.toLocaleString("ko-KR");$("sourceCount").textContent=ok+" / "+allowedSources.length;$("lastUpdated").textContent=new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
- const opts=[...new Set(allowedSources.map(s=>s.name))].sort((a,b)=>a.localeCompare(b,"ko"));
+ const opts=[...connectedSourceNames].sort((a,b)=>a.localeCompare(b,"ko"));
  const old=$("sourceFilter").value;$("sourceFilter").innerHTML='<option value="all">전체 언론사</option>'+opts.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join("");$("sourceFilter").value=opts.includes(old)?old:"all";
  $("status").className="status "+(ok?"good":"bad");
  $("status").textContent=ok?`${ok}개 언론사 연결 성공 · ${articles.length}개 기사 수집${failed.length?" · 연결 실패: "+failed.join(", "):""}`:"뉴스 피드를 가져오지 못했습니다. 인터넷 연결 또는 외부 RSS 중계 서비스 상태를 확인해 주세요.";
