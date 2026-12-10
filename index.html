@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEWSROOM | 뉴스 브리핑</title>
+<style>
+:root{--bg:#f3f6fb;--surface:#fff;--ink:#14243b;--muted:#718096;--line:#e5ebf3;--blue:#2563d9;--blue-soft:#eaf1ff;--shadow:0 14px 38px rgba(23,45,78,.075)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI","Noto Sans KR",Arial,sans-serif}
+header{height:76px;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);display:flex;align-items:center;position:sticky;top:0;z-index:20}
+.wrap{width:min(1220px,calc(100% - 40px));margin:auto}
+.head{display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:.16em;font-size:13px}
+.logo{width:37px;height:37px;border-radius:12px;background:linear-gradient(145deg,#5c91f2,#245bc1);color:#fff;display:grid;place-items:center;font-size:19px;box-shadow:0 7px 15px #326fe02b}
+.headnote{font-size:11px;color:#8b97a9;letter-spacing:.07em}
+main{padding:42px 0 70px}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:25px}
+.eyebrow{font-size:10px;color:var(--blue);font-weight:850;letter-spacing:.22em}
+h1{font-size:clamp(36px,5vw,52px);letter-spacing:-.07em;line-height:1.04;margin:12px 0;font-weight:850}
+.subtitle{font-size:13px;color:var(--muted)}
+.today{text-align:right;color:var(--muted);font-size:11px;line-height:1.9}.today strong{display:block;color:#293851;font-size:14px}
+.stats{display:flex;gap:11px;flex-wrap:wrap;margin-bottom:17px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 19px;min-width:150px;box-shadow:0 6px 20px #1a34500a}
+.stat span{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}.stat b{font-size:20px;letter-spacing:-.04em}
+.toolbar{background:#fff;border:1px solid var(--line);border-radius:19px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.tabs{display:flex;gap:5px;flex-wrap:wrap}
+.tab{border:0;border-radius:10px;background:transparent;padding:10px 14px;color:#68768a;font-size:12px;font-weight:750;cursor:pointer;transition:.15s}
+.tab:hover{background:#f5f7fb}.tab.active{background:var(--blue-soft);color:#245ec5}
+.tools{display:flex;gap:8px;align-items:center;margin-top:12px}
+.search{flex:1;min-width:120px;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:12px;outline:none;background:#fbfcfe}
+.search:focus{border-color:#a7c1f1;box-shadow:0 0 0 3px #326fe014}
+select{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px;font-size:11px;color:#526176;max-width:160px}
+.refresh{border:1px solid #dce7fb;background:#f0f5ff;color:#285fbd;border-radius:10px;padding:11px 14px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.refresh:disabled{opacity:.5;cursor:wait}
+.status{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 20px;color:#7a8799;font-size:11px}
+.status:before{content:"";width:7px;height:7px;border-radius:50%;background:#aab5c4;flex:none}
+.status.good:before{background:#18b47a;box-shadow:0 0 0 4px #e7f8f0}
+.status.bad:before{background:#e29a42}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:23px 2px 12px}
+.sectionhead h2{font-size:15px;margin:0;letter-spacing:-.03em}.count{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;min-height:190px;display:flex;flex-direction:column;box-shadow:0 6px 22px #1a345009;transition:transform .18s,box-shadow .18s}
+.card:hover{transform:translateY(-2px);box-shadow:0 12px 24px #1a345010}
+.meta{display:flex;align-items:center;gap:7px;color:#8793a5;font-size:10px;margin-bottom:12px}
+.tag{background:#f0f4fb;color:#49658d;border-radius:6px;padding:4px 7px;font-weight:750}
+.source{font-weight:750;color:#5e6d82}
+.card h3{font-size:16px;line-height:1.58;letter-spacing:-.04em;margin:0 0 10px}.headline-link{color:var(--ink);text-decoration:none}.headline-link:hover{color:var(--blue);text-decoration:underline}
+.desc{font-size:11px;color:#7d899a;line-height:1.65;margin:0 0 14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cardfoot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.read{font-size:10px;color:var(--blue);font-weight:800;text-decoration:none}.read:hover{text-decoration:underline}
+.empty{grid-column:1/-1;background:#fff;border:1px dashed #dce3ed;border-radius:15px;padding:42px 18px;text-align:center;color:#8290a3;font-size:12px;line-height:1.8}
+.footer{margin-top:28px;color:#9aa5b4;font-size:10px;line-height:1.8;text-align:center}
+
+.recommend{margin:24px 0 30px;padding:23px;background:#fff;border:1px solid var(--line);border-radius:22px;color:var(--ink);box-shadow:var(--shadow)}
+.rec-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:7px}
+.rec-kicker{font-size:10px;letter-spacing:.16em;font-weight:850;color:var(--blue)}
+.rec-head h2{margin:5px 0 0;font-size:22px;letter-spacing:-.05em}
+.rec-note{font-size:11px;color:var(--muted);line-height:1.6;margin:0 0 18px}
+.rec-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.rec-group{border:1px solid var(--line);background:#fbfcff;border-radius:15px;padding:15px;min-width:0}
+.rec-group-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;font-size:13px;font-weight:850}
+.rec-group-title span{font-size:10px;color:var(--muted);font-weight:600}
+.rec-card{padding:11px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.rec-card:first-of-type{border-top:0;padding-top:0}
+.rec-card .meta{margin:0;color:var(--muted)}
+.rec-card h3{font-size:13px;line-height:1.55;margin:0;letter-spacing:-.025em}
+.rec-card h3 a{color:var(--ink);text-decoration:none}
+.rec-card h3 a:hover{color:var(--blue);text-decoration:underline}
+.rec-card p{font-size:10px;line-height:1.6;color:var(--muted);margin:0}
+.rec-empty{padding:18px;color:var(--muted);font-size:12px}
+@media(max-width:900px){.rec-groups{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.rec-groups{grid-template-columns:1fr}.recommend{padding:18px}.rec-head h2{font-size:19px}}
+
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.wrap{width:calc(100% - 26px)}main{padding-top:28px}.hero{align-items:start}.today{display:none}.grid{grid-template-columns:1fr}.tools{flex-wrap:wrap}.search{flex-basis:100%}.stat{flex:1;min-width:100px}}
+</style>
+</head>
+<body>
+<header><div class="wrap head"><div class="brand"><div class="logo">N</div> NEWSROOM</div><div class="headnote">CURATED NEWS · LIVE BRIEFING</div></div></header>
+<main class="wrap">
+<section class="hero">
+ <div><div class="eyebrow">YOUR DAILY NEWS BRIEFING</div><h1>오늘의 뉴스</h1><div class="subtitle">여러 언론사의 주요 뉴스를 한곳에서 확인하세요.</div></div>
+ <div class="today"><strong id="dateText">오늘</strong><span>UPDATED NEWS FEED</span></div>
+</section>
+<section class="stats">
+ <div class="stat"><span>수집된 기사</span><b id="totalCount">0</b></div>
+ <div class="stat"><span>연결된 언론사</span><b id="sourceCount">0</b></div>
+ <div class="stat"><span>마지막 업데이트</span><b id="lastUpdated" style="font-size:14px">대기 중</b></div>
+</section>
+<section class="toolbar">
+ <div class="tabs" id="tabs"></div>
+ <div class="tools">
+  <input id="search" class="search" placeholder="기사 제목 또는 언론사 검색..." autocomplete="off">
+  <select id="sourceFilter"><option value="all">전체 언론사</option></select>
+  <button id="refresh" class="refresh">↻ 새로고침</button>
+ </div>
+</section>
+<div id="status" class="status">뉴스 피드 연결을 준비하고 있어요.</div>
+<section class="recommend"><div class="rec-head"><div><div class="rec-kicker">DAILY NEWS PICKS</div><h2>분야별 오늘의 추천 기사</h2></div><span style="font-size:10px;color:var(--muted)">분야별 최대 2개</span></div><p class="rec-note">각 분야의 기사 내용과 최신성을 기준으로 자동 추천합니다. 제목을 누르면 언론사 원문이 열립니다.</p><div class="rec-groups" id="recommendGrid"><div class="rec-empty">뉴스를 불러오면 분야별 추천 기사를 보여드릴게요.</div></div></section>
+<div class="sectionhead"><h2 id="sectionTitle">최신 기사</h2><span class="count" id="visibleCount">0개 기사</span></div>
+<section class="grid" id="newsGrid"><div class="empty">뉴스를 불러오는 중입니다.</div></section>
+<div class="footer">기사는 각 언론사의 RSS 공개 피드를 통해 제공됩니다. 제목을 누르면 해당 언론사의 원문으로 이동합니다.<br>RSS 제공 여부 및 외부 연결 상태에 따라 일부 언론사의 기사는 표시되지 않을 수 있습니다. 기사 분류와 추천은 기사 제목·본문의 내용 및 최신성을 기준으로 자동 계산합니다.</div>
+</main>
+<script>
+const PROXY = "https://proxy.cors.dev/?url=";
+const SOURCES = [
+ {name:"연합뉴스",url:"https://www.yna.co.kr/rss/news.xml"},
+ {name:"뉴시스",url:"https://www.newsis.com/RSS/sokbo.xml"},
+ {name:"경향신문",url:"https://www.khan.co.kr/rss/rssdata/total_news.xml"},
+ {name:"동아일보",url:"https://rss.donga.com/total.xml"},
+ {name:"조선일보",url:"https://www.chosun.com/arc/outboundfeeds/rss/?outputType=xml"},
+ {name:"한겨레",url:"https://www.hani.co.kr/rss/"},
+ {name:"국민일보",url:"https://www.kmib.co.kr/rss/data/kmibRssAll.xml"},
+ {name:"서울신문",url:"https://www.seoul.co.kr/xml/rss/google_plan.xml"},
+ {name:"세계일보",url:"https://www.segye.com/Articles/RSSList/segye_recent.xml"},
+ {name:"매일경제",url:"https://www.mk.co.kr/rss/30000001/"},
+ {name:"전자신문",url:"https://rss.etnews.com/Section901.xml",fallback:"IT·과학"},
+ {name:"지디넷코리아",url:"https://feeds.feedburner.com/zdkorea",fallback:"IT·과학"},
+ {name:"아이뉴스24",url:"https://www.inews24.com/rss/news_all.xml"},
+ {name:"보안뉴스",url:"https://www.boannews.com/media/news_rss.xml",fallback:"IT·과학"},
+ {name:"SBS",url:"https://news.sbs.co.kr/news/newsflashRssFeed.do"},
+ {name:"JTBC",url:"https://fs.jtbc.co.kr/RSS/newsflash.xml"},
+ {name:"연합뉴스TV",url:"https://www.yonhapnewstv.co.kr/browse/feed/"},
+ {name:"노컷뉴스",url:"https://rss.nocutnews.co.kr/news/news.xml"},
+ {name:"블로터",url:"https://cdn.bloter.net/rss/gns_allArticle.xml",fallback:"IT·과학"},
+ {name:"바이라인네트워크",url:"https://byline.network/feed/",fallback:"IT·과학"}
+];
+// 신뢰할 수 있는 근거로 극우 성향이 명확히 확인된 매체만 제외합니다.
+// 현재 등록된 RSS 목록에는 그런 매체로 확인된 곳이 없어 임의 제외하지 않습니다.
+const EXCLUDED_SOURCES = new Set([]);
+const CATEGORIES=["전체","정치","경제","사회","세계","IT·과학","문화·연예","스포츠","지역","기타"];
+let articles=[],activeCategory="전체",busy=false;
+const $=id=>document.getElementById(id);
+$("dateText").textContent=new Intl.DateTimeFormat("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"long"}).format(new Date());
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function plain(value){
+ // RSS 본문에 섞여 들어오는 HTML, 코드 블록, 엔티티를 안전하게 정리
+ let raw=String(value??"");
+ raw=raw.replace(/<\s*(script|style|pre|code|iframe|svg)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi," ");
+ raw=raw.replace(/<!--[\s\S]*?-->/g," ");
+ const parser=new DOMParser();
+ for(let i=0;i<2;i++){
+  const doc=parser.parseFromString(raw,"text/html");
+  doc.querySelectorAll("script,style,pre,code,iframe,object,embed,noscript,svg,form,button").forEach(el=>el.remove());
+  raw=doc.body.textContent||"";
+ }
+ raw=raw.replace(/(?:\b(?:function|const|let|var)\s+[\w$]+\s*[=(]|\b(?:return|console\.log|document\.|window\.|SELECT\s+.+\s+FROM)\b)[^.!?。！？]{0,180}/gi," ");
+ raw=raw.replace(/(?:\{\s*[\w-]+\s*:[^}]{8,}\}|@media\s*\([^)]*\)|#[\w-]+\s*\{[^}]*\})/g," ");
+ raw=raw.replace(/https?:\/\/\S+/g," ").replace(/[\u0000-\u001f\u007f]/g," ");
+ return raw.replace(/&nbsp;|\u00a0/gi," ").replace(/\s+/g," ").trim();
+}
+function classify(title,desc,sourceFallback){
+ // 언론사 이름이 아니라 제목과 본문 내용만으로 분류
+ const text=(String(title||"")+" "+String(desc||"")).toLowerCase().replace(/\s+/g," ");
+ const rules=[
+  ["정치",["대통령","국회","국회의원","정당","여당","야당","총리","장관","정부","청와대","외교부","국방부","선거","탄핵","정책","법안","국정감사","정치권","의정","대선","총선"]],
+  ["경제",["주가","코스피","코스닥","증시","환율","금리","한국은행","연준","물가","부동산","아파트값","수출","수입","무역","기업","실적","매출","영업이익","경제","고용","취업","산업","소비자물가","가계부채","금융"]],
+  ["사회",["경찰","검찰","법원","재판","사건","사고","화재","교통","교육","학교","학생","병원","의료","복지","노동","환경","기후","재난","안전","범죄","시민","사회","파업","노조","아동","청소년"]],
+  ["세계",["미국","중국","일본","러시아","우크라이나","유럽","중동","이스라엘","이란","유엔","국제사회","해외","외국","트럼프","푸틴","시진핑","타이완","대만","북한","정상회담","외신"]],
+  ["IT·과학",["인공지능","ai","챗gpt","반도체","스마트폰","갤럭시","아이폰","소프트웨어","정보보안","해킹","사이버","로봇","우주선","위성","과학","기술","데이터센터","클라우드","앱","플랫폼","배터리","전기차","연구진","특허"]],
+  ["문화·연예",["영화","드라마","배우","가수","앨범","콘서트","연예","아이돌","음악","전시","공연","문화재","미술","책","웹툰","방송","예능","작가"]],
+  ["스포츠",["축구","야구","농구","배구","골프","테니스","올림픽","월드컵","프로야구","k리그","선수","감독","경기","우승","결승","스포츠","메달","대표팀"]],
+  ["지역",["광주","전남","전북","부산","대구","대전","울산","인천","제주","강원","충청","경상","전라","시청","도청","지역 축제","지자체"]]
+ ];
+ let best="기타",bestScore=0;
+ for(const [cat,words] of rules){let score=0;for(const w of words){const re=new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi");const hits=(text.match(re)||[]).length;score+=hits*(w.length>=4?2:1);}if(score>bestScore){best=cat;bestScore=score;}}
+ // 근거가 약하면 억지로 언론사별 분류하지 않고 기타로 둠
+ return bestScore>=2?best:"기타";
+}
+function getText(node,selectors){
+ for(const selector of selectors){
+  // content:encoded처럼 네임스페이스가 붙은 RSS 태그도 localName으로 찾기
+  const wanted=selector.toLowerCase().split(":").pop();
+  const el=[...node.getElementsByTagName("*")].find(x=>(x.localName||x.nodeName.split(":").pop()).toLowerCase()===wanted);
+  if(el){const value=el.textContent||"";if(value.trim())return value.trim();}
+ }
+ return "";
+}
+function parseFeed(xml,source){
+ const doc=new DOMParser().parseFromString(xml,"text/xml");
+ if(doc.querySelector("parsererror"))throw Error("XML 형식 오류");
+ const nodes=[...doc.querySelectorAll("item, entry")];
+ return nodes.map(n=>{
+  const title=plain(getText(n,["title"]));
+  const links=[...n.getElementsByTagName("*")].filter(x=>(x.localName||"").toLowerCase()==="link");
+  const preferred=links.find(x=>(x.getAttribute("rel")||"alternate")==="alternate")||links[0];
+  let link=preferred?.getAttribute("href")||preferred?.textContent||"";
+  if(!link){const guid=getText(n,["guid","id"]);link=guid;}
+  const desc=plain(getText(n,["description","summary","content:encoded","content","encoded"])).slice(0,520);
+  const dateText=getText(n,["pubDate","published","updated","date"]);
+  const date=dateText?new Date(dateText):new Date();
+  if(!title||!/^https?:\/\//i.test(link))return null;
+  return {title,link,desc,source:source.name,date:Number.isNaN(date.getTime())?new Date():date,category:classify(title,desc,source.fallback)};
+ }).filter(Boolean);
+}
+async function fetchSource(source){
+ const url=PROXY+encodeURIComponent(source.url);
+ const response=await fetch(url,{method:"GET"});
+ if(!response.ok)throw Error("HTTP "+response.status);
+ const text=await response.text();
+ if(!text||text.length<30)throw Error("피드 내용 없음");
+ return parseFeed(text,source);
+}
+
+function recommendationScore(a){
+ const age=Math.max(0,(Date.now()-a.date.getTime())/3600000);
+ const freshness=Math.max(0,48-age)/48*5;
+ const body=(a.title+" "+a.desc).toLowerCase();
+ const detail=Math.min(4,Math.round((a.desc||"").length/110));
+ const importance=["발표","확정","결정","대책","정책","사고","재난","수사","판결","합의","인상","인하","출시","개발","발견","협상","정상회담","개편","변경","전망","실적","기록"].reduce((n,w)=>n+(body.includes(w)?1:0),0);
+ return freshness+detail+Math.min(4,importance*.7)+(a.category!=="기타"?1:0);
+}
+function renderRecommendations(){
+ const categories=CATEGORIES.filter(c=>c!=="전체"&&c!=="기타");
+ const ranked=articles.map(a=>({...a,score:recommendationScore(a)})).sort((a,b)=>b.score-a.score);
+ const groups=categories.map(category=>{
+  const picks=ranked.filter(a=>a.category===category).slice(0,2);
+  if(!picks.length)return "";
+  return `<section class="rec-group"><h3 class="rec-group-title">${esc(category)} <span>추천 ${picks.length}개</span></h3>${picks.map(a=>`<article class="rec-card"><div class="meta"><span>${esc(a.source)}</span><span>·</span><span>${esc(a.date.toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}))}</span></div><h3><a href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a></h3><p>${esc((a.desc||"기사 원문에서 자세한 내용을 확인할 수 있습니다.").slice(0,125))}</p></article>`).join("")}</section>`;
+ }).filter(Boolean);
+ $("recommendGrid").innerHTML=groups.length?groups.join(""):'<div class="rec-empty">아직 분야별로 추천할 기사가 없습니다. 뉴스 새로고침을 눌러 다시 불러와 주세요.</div>';
+}
+function renderTabs(){
+ $("tabs").innerHTML=CATEGORIES.map(c=>`<button class="tab ${c===activeCategory?"active":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+ $("tabs").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{activeCategory=b.dataset.cat;renderTabs();render();}));
+}
+function render(){
+ const q=$("search").value.trim().toLowerCase(),src=$("sourceFilter").value;
+ const filtered=articles.filter(a=>(activeCategory==="전체"||a.category===activeCategory)&&(src==="all"||a.source===src)&&(!q||(a.title+" "+a.desc+" "+a.source).toLowerCase().includes(q)));
+ $("sectionTitle").textContent=activeCategory==="전체"?"최신 기사":activeCategory+" 뉴스";
+ $("visibleCount").textContent=filtered.length.toLocaleString("ko-KR")+"개 기사";
+ $("newsGrid").innerHTML=filtered.length?filtered.map(a=>`<article class="card"><div class="meta"><span class="tag">${esc(a.category)}</span><span class="source">${esc(a.source)}</span><span>·</span><span>${esc(a.date.toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}))}</span></div><h3><a class="headline-link" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a></h3>${a.desc?`<p class="desc">${esc(a.desc)}</p>`:""}<div class="cardfoot"><span class="source">${esc(a.source)}</span><a class="read" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">기사 전체 보기 ↗</a></div></article>`).join(""):`<div class="empty">조건에 맞는 기사가 없습니다.<br>다른 분류나 검색어를 선택해 보세요.</div>`;
+}
+async function load(){
+ if(busy)return;busy=true;$("refresh").disabled=true;$("refresh").textContent="불러오는 중…";
+ $("status").className="status";$("status").textContent="여러 언론사의 RSS 피드를 확인하고 있습니다.";
+ const allowedSources=SOURCES.filter(s=>!EXCLUDED_SOURCES.has(s.name));
+ const results=await Promise.allSettled(allowedSources.map(fetchSource));
+ let all=[],ok=0,failed=[];
+ results.forEach((r,i)=>{if(r.status==="fulfilled"){ok++;all.push(...r.value);}else failed.push(allowedSources[i].name);});
+ const seen=new Set();articles=all.filter(a=>{const k=a.link.split("?")[0];if(seen.has(k))return false;seen.add(k);return true;}).sort((a,b)=>b.date-a.date);
+ $("totalCount").textContent=articles.length.toLocaleString("ko-KR");$("sourceCount").textContent=ok+" / "+allowedSources.length;$("lastUpdated").textContent=new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
+ const opts=[...new Set(articles.map(a=>a.source))].sort((a,b)=>a.localeCompare(b,"ko"));
+ const old=$("sourceFilter").value;$("sourceFilter").innerHTML='<option value="all">전체 언론사</option>'+opts.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join("");$("sourceFilter").value=opts.includes(old)?old:"all";
+ $("status").className="status "+(ok?"good":"bad");
+ $("status").textContent=ok?`${ok}개 언론사 연결 성공 · ${articles.length}개 기사 수집${failed.length?" · 연결 실패: "+failed.join(", "):""}`:"뉴스 피드를 가져오지 못했습니다. 인터넷 연결 또는 외부 RSS 중계 서비스 상태를 확인해 주세요.";
+ renderRecommendations(); render();busy=false;$("refresh").disabled=false;$("refresh").textContent="↻ 새로고침";
+}
+$("refresh").addEventListener("click",load);$("search").addEventListener("input",render);$("sourceFilter").addEventListener("change",render);
+renderTabs();load();setInterval(()=>{if(!busy)load();},5*60*1000);
+</script>
+</body>
+</html>
