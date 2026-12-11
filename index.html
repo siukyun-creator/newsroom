@@ -103,6 +103,27 @@ select{border:1px solid var(--line);background:#fff;border-radius:10px;padding:1
 @media(max-width:800px){.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.feature-grid{grid-template-columns:1fr}.feature-intro{padding:20px}}
 
+
+/* NEWSROOM visual refresh */
+:root{--bg:#eef3fa;--surface:#fff;--ink:#13243b;--muted:#687b94;--line:#dfe7f2;--blue:#2463d5;--blue-soft:#e8f0ff;--shadow:0 18px 45px rgba(28,55,91,.09)}
+body{background:radial-gradient(ellipse at 10% 0%,#e4edff 0,transparent 34%),linear-gradient(180deg,#f5f8fd,#edf2f9 70%);font-size:14px}
+header{height:72px;background:rgba(255,255,255,.88);box-shadow:0 5px 25px rgba(20,45,80,.04)}
+.logo{border-radius:13px;background:linear-gradient(145deg,#477fe9,#173f91);box-shadow:0 8px 20px #245bc133}
+main{padding-top:34px}.hero{padding:10px 2px 18px}.eyebrow,.rec-kicker{letter-spacing:.18em}
+h1{font-size:clamp(38px,5.5vw,58px);letter-spacing:-.075em}
+.toolbar,.recommend,.feature-intro,.map-panel{border-radius:22px;box-shadow:var(--shadow)}
+.toolbar{padding:18px}.tab,.scope-tab,.refresh,.feature-nav button{transition:all .18s ease}
+.tab:hover,.scope-tab:hover,.feature-nav button:hover{transform:translateY(-1px)}
+.scope-tab{border-radius:999px;padding:10px 17px}.scope-tab.active{background:#173f7c}
+.search,.feature-tools input,.feature-tools select,select{border-radius:12px;min-height:42px}
+.refresh{border-radius:12px;padding:12px 17px}
+.card,.feature-card,.stat,.rec-group{border-radius:19px;box-shadow:0 8px 25px rgba(25,52,88,.055);transition:transform .18s,box-shadow .18s}
+.card:hover,.feature-card:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(25,52,88,.10)}
+.feature-intro{padding:30px;background:linear-gradient(120deg,#142f59,#2868bd 65%,#5797ed);box-shadow:0 16px 34px rgba(29,75,145,.16)}
+.feature-intro h2{font-size:30px}.feature-card{padding:20px}.feature-value{font-size:26px;color:#1e4f9b}
+.feature-tools input{flex:1;min-width:220px}.feature-tools button{min-height:42px}
+#worldMap{height:500px;border-radius:16px}
+@media(max-width:600px){main{padding-top:22px}.hero{margin-bottom:16px}.feature-intro{padding:22px}.feature-intro h2{font-size:25px}}
 </style>
 <!-- NEWSROOM deployment refresh 2026-12-11 -->
 </head>
@@ -489,7 +510,68 @@ function fallbackCountries(){
  ["뉴질랜드","Wellington","Oceania",5300000,268838,"NZD","영어·마오리어",-41,174,"🇳🇿"],
  ["이집트","Cairo","Africa",112700000,1002450,"EGP","아랍어",26,30,"🇪🇬"],
  ["남아프리카공화국","Pretoria","Africa",60400000,1221037,"ZAR","여러 공용어",-29,24,"🇿🇦"],
- ["멕시코","Mexico City","Americas",129000000,1964375,"MXN","스페인어",23,-102,"🇲🇽"]
+ ["멕시코","Mexico City","Americas",129000000,1964375,"MXN","스페인어",23,-102,"🇲🇽"],
+ ["아르헨티나","Buenos Aires","Americas",45800000,2780400,"ARS","스페인어",-34,-64,"🇦🇷"],
+ ["칠레","Santiago","Americas",19600000,756102,"CLP","스페인어",-30,-71,"🇨🇱"],
+ ["콜롬비아","Bogotá","Americas",52000000,1141748,"COP","스페인어",4,-72,"🇨🇴"],
+ ["페루","Lima","Americas",34300000,1285216,"PEN","스페인어",-10,-76,"🇵🇪"],
+ ["쿠바","Havana","Americas",11000000,109884,"CUP","스페인어",22,-80,"🇨🇺"],
+ ["코스타리카","San José","Americas",5200000,51100,"CRC","스페인어",10,-84,"🇨🇷"],
+ ["파나마","Panama City","Americas",4500000,75417,"PAB","스페인어",9,-80,"🇵🇦"],
+ ["우루과이","Montevideo","Americas",3400000,176215,"UYU","스페인어",-33,-56,"🇺🇾"],
+ ["노르웨이","Oslo","Europe",5500000,385207,"NOK","노르웨이어",62,10,"🇳🇴"],
+ ["스웨덴","Stockholm","Europe",10600000,450295,"SEK","스웨덴어",62,15,"🇸🇪"],
+ ["핀란드","Helsinki","Europe",5600000,338455,"EUR","핀란드어·스웨덴어",64,26,"🇫🇮"],
+ ["덴마크","Copenhagen","Europe",5900000,43094,"DKK","덴마크어",56,10,"🇩🇰"],
+ ["네덜란드","Amsterdam","Europe",17900000,41543,"EUR","네덜란드어",52,5,"🇳🇱"],
+ ["벨기에","Brussels","Europe",11800000,30528,"EUR","네덜란드어·프랑스어·독일어",51,4,"🇧🇪"],
+ ["스위스","Bern","Europe",8900000,41285,"CHF","독일어·프랑스어·이탈리아어",47,8,"🇨🇭"],
+ ["오스트리아","Vienna","Europe",9100000,83879,"EUR","독일어",47,14,"🇦🇹"],
+ ["폴란드","Warsaw","Europe",37600000,312696,"PLN","폴란드어",52,20,"🇵🇱"],
+ ["우크라이나","Kyiv","Europe",37000000,603500,"UAH","우크라이나어",49,32,"🇺🇦"],
+ ["그리스","Athens","Europe",10400000,131957,"EUR","그리스어",39,22,"🇬🇷"],
+ ["포르투갈","Lisbon","Europe",10400000,92212,"EUR","포르투갈어",39,-8,"🇵🇹"],
+ ["체코","Prague","Europe",10900000,78867,"CZK","체코어",49,15,"🇨🇿"],
+ ["헝가리","Budapest","Europe",9600000,93028,"HUF","헝가리어",47,19,"🇭🇺"],
+ ["아일랜드","Dublin","Europe",5300000,70273,"EUR","아일랜드어·영어",53,-8,"🇮🇪"],
+ ["튀르키예","Ankara","Asia",85300000,783562,"TRY","튀르키예어",39,35,"🇹🇷"],
+ ["사우디아라비아","Riyadh","Asia",33900000,2149690,"SAR","아랍어",24,45,"🇸🇦"],
+ ["아랍에미리트","Abu Dhabi","Asia",10000000,83600,"AED","아랍어",24,54,"🇦🇪"],
+ ["이스라엘","Jerusalem","Asia",9800000,22072,"ILS","히브리어·아랍어",31,35,"🇮🇱"],
+ ["이란","Tehran","Asia",90000000,1648195,"IRR","페르시아어",32,53,"🇮🇷"],
+ ["파키스탄","Islamabad","Asia",240500000,881913,"PKR","우르두어·영어",30,70,"🇵🇰"],
+ ["방글라데시","Dhaka","Asia",173000000,147570,"BDT","벵골어",24,90,"🇧🇩"],
+ ["인도네시아","Jakarta","Asia",281000000,1904569,"IDR","인도네시아어",-2,118,"🇮🇩"],
+ ["말레이시아","Kuala Lumpur","Asia",35700000,330803,"MYR","말레이어",4,102,"🇲🇾"],
+ ["싱가포르","Singapore","Asia",5900000,735,"SGD","영어·중국어·말레이어·타밀어",1,104,"🇸🇬"],
+ ["필리핀","Manila","Asia",117000000,300000,"PHP","필리핀어·영어",13,122,"🇵🇭"],
+ ["미얀마","Naypyidaw","Asia",54500000,676578,"MMK","버마어",22,96,"🇲🇲"],
+ ["몽골","Ulaanbaatar","Asia",3500000,1564116,"MNT","몽골어",46,105,"🇲🇳"],
+ ["네팔","Kathmandu","Asia",29600000,147516,"NPR","네팔어",28,84,"🇳🇵"],
+ ["스리랑카","Sri Jayawardenepura Kotte","Asia",22000000,65610,"LKR","싱할라어·타밀어",7,81,"🇱🇰"],
+ ["카자흐스탄","Astana","Asia",20400000,2724900,"KZT","카자흐어·러시아어",48,68,"🇰🇿"],
+ ["우즈베키스탄","Tashkent","Asia",37000000,448978,"UZS","우즈베크어",41,64,"🇺🇿"],
+ ["모로코","Rabat","Africa",38000000,446550,"MAD","아랍어·베르베르어",32,-6,"🇲🇦"],
+ ["알제리","Algiers","Africa",46800000,2381741,"DZD","아랍어·베르베르어",28,3,"🇩🇿"],
+ ["튀니지","Tunis","Africa",12400000,163610,"TND","아랍어",34,9,"🇹🇳"],
+ ["에티오피아","Addis Ababa","Africa",132000000,1104300,"ETB","암하라어",9,40,"🇪🇹"],
+ ["케냐","Nairobi","Africa",56400000,580367,"KES","스와힐리어·영어",-1,38,"🇰🇪"],
+ ["탄자니아","Dodoma","Africa",68500000,945087,"TZS","스와힐리어·영어",-6,35,"🇹🇿"],
+ ["가나","Accra","Africa",34100000,238533,"GHS","영어",8,-2,"🇬🇭"],
+ ["나이지리아","Abuja","Africa",232000000,923768,"NGN","영어",9,8,"🇳🇬"],
+ ["우간다","Kampala","Africa",50000000,241550,"UGX","영어·스와힐리어",1,32,"🇺🇬"],
+ ["세네갈","Dakar","Africa",18400000,196722,"XOF","프랑스어",14,-14,"🇸🇳"],
+ ["앙골라","Luanda","Africa",37800000,1246700,"AOA","포르투갈어",-12,18,"🇦🇴"],
+ ["콩고민주공화국","Kinshasa","Africa",109000000,2344858,"CDF","프랑스어",-3,23,"🇨🇩"],
+ ["잠비아","Lusaka","Africa",21300000,752612,"ZMW","영어",-13,28,"🇿🇲"],
+ ["짐바브웨","Harare","Africa",16600000,390757,"ZWL","영어·쇼나어",-20,30,"🇿🇼"],
+ ["수단","Khartoum","Africa",50400000,1886068,"SDG","아랍어·영어",15,30,"🇸🇩"],
+ ["카메룬","Yaoundé","Africa",29100000,475442,"XAF","프랑스어·영어",6,12,"🇨🇲"],
+ ["파푸아뉴기니","Port Moresby","Oceania",10500000,462840,"PGK","영어·톡피신",-6,147,"🇵🇬"],
+ ["피지","Suva","Oceania",930000,18274,"FJD","영어·피지어",-18,178,"🇫🇯"],
+ ["솔로몬제도","Honiara","Oceania",740000,28896,"SBD","영어",-9,160,"🇸🇧"],
+ ["바누아투","Port Vila","Oceania",330000,12189,"VUV","비슬라마어·영어",-16,167,"🇻🇺"],
+ ["아이슬란드","Reykjavik","Europe",390000,103000,"ISK","아이슬란드어",65,-19,"🇮🇸"]
  ];
  return rows.map(([ko,capital,region,population,area,currency,language,lat,lng,flag])=>({name:{common:ko},translations:{kor:{common:ko}},capital:[capital],region,population,area,currencies:{[currency]:{name:currency}},languages:{0:language},latlng:[lat,lng],flagEmoji:flag}));
 }
@@ -565,16 +647,22 @@ async function searchStocks(){
   let matches=known.filter(x=>x.keys.some(k=>k.includes(normalized)||normalized.includes(k)));
   if(/^[A-Za-z0-9.^=-]+(\.KS|\.KQ)?$/.test(q))matches.unshift({symbol:q.toUpperCase(),name:q.toUpperCase()});
   if(!matches.length){
-   const d=await yahooJSON("https://query1.finance.yahoo.com/v1/finance/search?q="+encodeURIComponent(q)+"&quotesCount=8&newsCount=0");
-   matches=(d.quotes||[]).filter(x=>["EQUITY","ETF","INDEX"].includes(x.quoteType)).slice(0,8).map(x=>({symbol:x.symbol,name:x.shortname||x.longname||x.symbol}));
+   try{
+    const d=await yahooJSON("https://query1.finance.yahoo.com/v1/finance/search?q="+encodeURIComponent(q)+"&quotesCount=8&newsCount=0");
+    matches=(d.quotes||[]).filter(x=>["EQUITY","ETF","INDEX"].includes(x.quoteType)).slice(0,8).map(x=>({symbol:x.symbol,name:x.shortname||x.longname||x.symbol}));
+   }catch(searchError){
+    // 검색 API가 막혀도 티커 형식이면 종목 링크를 표시합니다.
+    if(/^[A-Za-z0-9.^=-]+(\\.KS|\\.KQ)?$/.test(q))matches=[{symbol:q.toUpperCase(),name:q.toUpperCase()}];
+    else throw searchError;
+   }
   }
   const unique=[...new Map(matches.map(x=>[x.symbol,x])).values()].slice(0,8);
   if(!unique.length)throw Error("검색 결과가 없습니다.");
   const quotes=await Promise.allSettled(unique.map(x=>getStockQuote(x.symbol,x.name)));
-  const cards=quotes.map((r,i)=>r.status==="fulfilled"?renderStockQuote(r.value):'<article class="feature-card"><h3>'+esc(unique[i].name)+'</h3><p>'+esc(unique[i].symbol)+' · 현재 시세를 가져오지 못했습니다.</p><a class="feature-link" href="https://finance.yahoo.com/quote/'+encodeURIComponent(unique[i].symbol)+'/" target="_blank" rel="noopener noreferrer">시세 확인하기 ↗</a></article>');
+  const cards=quotes.map((r,i)=>r.status==="fulfilled"?renderStockQuote(r.value):'<article class="feature-card"><h3>'+esc(unique[i].name)+'</h3><div class="feature-value">시세 연결 대기</div><p>'+esc(unique[i].symbol)+' · 실시간 숫자는 현재 연결되지 않았습니다.</p><a class="feature-link" href="https://finance.yahoo.com/quote/'+encodeURIComponent(unique[i].symbol)+'/" target="_blank" rel="noopener noreferrer">Yahoo Finance에서 시세 확인 ↗</a></article>');
   results.innerHTML=cards.join("");
-  status.textContent="검색 결과 "+unique.length+"개 · 시세는 거래소 및 데이터 제공처 사정에 따라 지연될 수 있습니다.";
- }catch(e){status.textContent="검색 연결에 실패했습니다. 종목명이나 티커를 다시 확인해 주세요.";console.error("주식 검색 실패",e);}
+  status.textContent="검색 결과 "+unique.length+"개 · 시세 연결이 안 될 때도 종목과 공식 시세 링크를 표시합니다.";
+ }catch(e){status.textContent="종목 검색 서버에 연결할 수 없습니다. 삼성전자·애플·테슬라처럼 등록된 종목명이나 AAPL 같은 티커를 입력해 주세요.";console.error("주식 검색 실패",e);}
 }
 async function loadEconomy(){
  const fx=document.getElementById("fxGrid"),gdp=document.getElementById("gdpGrid"),stocks=document.getElementById("stocksGrid"),status=document.getElementById("economyStatus");
