@@ -489,5 +489,37 @@ async function loadSpace(){
 
 renderTabs();load();setInterval(()=>{if(!busy)load();},5*60*1000);
 </script>
+
+<style>
+[hidden]{display:none!important}
+</style>
+<script>
+(function(){
+  function switchNewsroomPage(page){
+    if(!["news","world","economy","space"].includes(page)) return;
+    var news=document.getElementById("newsPage");
+    var nav=document.getElementById("featureNav");
+    if(!news||!nav) return;
+    news.hidden=page!=="news";
+    ["world","economy","space"].forEach(function(name){
+      var section=document.getElementById(name+"Page");
+      if(section) section.hidden=page!==name;
+    });
+    nav.querySelectorAll("button[data-page]").forEach(function(button){
+      button.classList.toggle("active",button.getAttribute("data-page")===page);
+    });
+    if(page==="world"&&typeof window.loadWorld==="function") window.loadWorld();
+    if(page==="economy"&&typeof window.loadEconomy==="function") window.loadEconomy();
+    if(page==="space"&&typeof window.loadSpace==="function") window.loadSpace();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  window.showPage=switchNewsroomPage;
+  document.addEventListener("click",function(event){
+    var button=event.target.closest("#featureNav button[data-page]");
+    if(button){event.preventDefault();switchNewsroomPage(button.getAttribute("data-page"));}
+  });
+})();
+</script>
+
 </body>
 </html>
