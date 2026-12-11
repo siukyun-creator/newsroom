@@ -474,7 +474,7 @@ async function loadEconomy(){
    const latest=rows.find(x=>x.value!==null);
    return {name,year:latest?.date,value:latest?.value};
   }));
-  gdp.innerHTML=results.map(x=>'<article class="feature-card"><h3>'+x.name+'</h3><div class="feature-value">'+(x.value===undefined?"자료 없음":Number(x.value).toFixed(2)+"%")+'</div><p>'+(x.year||"최근 공개 연도")+" GDP 성장률</p></article>').join("");
+  gdp.innerHTML=results.map(x=>'<article class="feature-card"><h3>'+esc(x.name)+'</h3><div class="feature-value">'+(x.value===undefined?"자료 없음":Number(x.value).toFixed(2)+"%")+'</div><p>'+esc(x.year||"최근 공개 연도")+' GDP 성장률</p></article>').join("");
   status.textContent="환율은 Frankfurter, GDP 성장률은 세계은행 공개 통계를 사용합니다. 통계 발표 시점에 따라 최신 연도가 다를 수 있습니다.";
  }catch(e){gdp.innerHTML='<div class="feature-status">GDP 통계를 불러오지 못했습니다.</div>';status.textContent="일부 경제 데이터를 불러오지 못했습니다.";console.error(e);}
 }
