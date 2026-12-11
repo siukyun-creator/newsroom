@@ -360,6 +360,85 @@ main.wrap{width:min(1380px,calc(100% - 64px))!important;padding-top:28px!importa
 }
 
 </style>
+<style>
+
+/* Clean finish: restrained dark editorial system */
+:root{--bg:#101827;--ink:#e8edf5;--muted:#9aa8ba;--line:#28364a;--blue:#a3e635;--blue-soft:#202d25;--shadow:none}
+html{scroll-behavior:smooth}
+body{background:#101827!important;color:#e8edf5!important;letter-spacing:-.012em}
+.site-header{height:68px!important;background:#111c2b!important;border-bottom:1px solid #263449!important;box-shadow:none!important;backdrop-filter:none!important}
+.site-header .brand{color:#edf2f8!important}
+.site-header .logo{width:34px!important;height:34px!important;border-radius:9px!important;box-shadow:none!important}
+main.wrap{width:min(1160px,calc(100% - 40px))!important;padding-top:28px!important}
+.hero{min-height:150px!important;padding:25px 28px!important;margin-bottom:18px!important;border:1px solid #29384c!important;border-radius:14px!important;background:#162235!important;box-shadow:none!important}
+.hero:after{display:none!important}
+.hero h1{font-size:clamp(34px,4.5vw,46px)!important;color:#f1f5f9!important;margin:9px 0!important}
+.hero .eyebrow,.rec-kicker,.stock-kicker{color:#b5e77b!important;letter-spacing:.13em!important}
+.hero .subtitle{color:#a5b2c3!important}
+.today{background:#111c2b!important;border:1px solid #2b3a4e!important;border-radius:10px!important;box-shadow:none!important}
+.today strong{color:#e8edf5!important}
+.feature-nav{position:static!important;top:auto!important;margin:0 0 18px!important;padding:5px!important;gap:4px!important;border:1px solid #29384c!important;border-radius:11px!important;background:#131f30!important;box-shadow:none!important;backdrop-filter:none!important}
+.feature-nav button{padding:10px 14px!important;border-radius:8px!important;color:#aab6c6!important}
+.feature-nav button.active{background:#a3e635!important;color:#17220e!important;box-shadow:none!important}
+.stats{gap:9px!important;margin-bottom:14px!important}
+.stat{min-width:130px!important;padding:13px 15px!important;border:1px solid #29384c!important;border-radius:10px!important;background:#162235!important;box-shadow:none!important}
+.stat span{color:#9aa8ba!important}.stat b{font-size:20px!important;color:#edf2f8!important}
+.toolbar,.recommend,.stock-terminal,.map-panel{padding:17px!important;border:1px solid #29384c!important;border-radius:12px!important;background:#162235!important;box-shadow:none!important}
+.tab{border-radius:7px!important;color:#aab6c6!important}
+.tab.active{background:#263b2b!important;color:#c7ef9a!important}
+.scope-tab{border:1px solid #304056!important;border-radius:8px!important;background:#111c2b!important;color:#aab6c6!important}
+.scope-tab.active{background:#a3e635!important;border-color:#a3e635!important;color:#17220e!important}
+.search,.feature-tools input,.feature-tools select,select{min-height:40px!important;border:1px solid #304056!important;border-radius:8px!important;background:#111c2b!important;color:#e8edf5!important;box-shadow:none!important}
+.search::placeholder,.stock-searchbar input::placeholder{color:#718198!important}
+.refresh,.stock-searchbar .refresh{min-height:40px!important;padding:10px 15px!important;border:0!important;border-radius:8px!important;background:#a3e635!important;color:#17220e!important;box-shadow:none!important}
+.status{border:1px solid #29384c!important;border-radius:9px!important;background:#131f30!important;color:#aab6c6!important}
+.sectionhead{margin:22px 2px 10px!important}.sectionhead h2{color:#edf2f8!important;font-size:15px!important}
+.grid,.feature-grid{gap:11px!important}
+.card,.feature-card,.rec-group,.rec-card{border:1px solid #29384c!important;border-radius:10px!important;background:#131f30!important;box-shadow:none!important}
+.card{min-height:165px!important;padding:17px!important}
+.card:hover,.feature-card:hover{transform:none!important;border-color:#40536c!important;box-shadow:none!important}
+.card h3,.headline-link,.feature-card h3,.rec-card h3 a{color:#e8edf5!important}
+.desc,.feature-card p,.rec-note,.rec-card p,.meta,.count{color:#9aa8ba!important}
+.tag{border-radius:5px!important;background:#243329!important;color:#c3e99a!important}
+.favorite-btn{border:1px solid #304056!important;border-radius:7px!important;background:#172438!important;color:#bdc8d6!important}
+.favorite-btn.active{background:#3b351f!important;color:#f1d77d!important}
+.recommend{margin:18px 0 22px!important}
+.rec-head h2{color:#edf2f8!important;font-size:20px!important}
+.rec-group{padding:13px!important;background:#111c2b!important}
+.rec-card{border:0!important;border-top:1px solid #29384c!important;border-radius:0!important;padding:10px 0!important;background:transparent!important}
+.feature-intro{padding:23px 25px!important;border:1px solid #304056!important;border-radius:12px!important;background:#192a3d!important;box-shadow:none!important}
+.feature-intro h2{font-size:26px!important;color:#edf2f8!important}
+.feature-intro p{color:#afbdce!important}
+.feature-value{color:#c3ed91!important}
+.feature-status,.empty{border:1px solid #304056!important;border-radius:9px!important;background:#131f30!important;color:#aab6c6!important}
+.feature-link,.read{color:#c3ed91!important}
+#worldMap{border:1px solid #304056!important;border-radius:10px!important}
+.stock-topline h2,.stock-result-head strong{color:#edf2f8!important}
+.stock-topline p,.stock-result-head span{color:#9aa8ba!important}
+.stock-live{border:1px solid #36513b!important;border-radius:7px!important;background:#1c2b22!important;color:#c3ed91!important}
+.stock-searchbar{padding:6px 7px 6px 12px!important;border:1px solid #304056!important;border-radius:9px!important;background:#111c2b!important;box-shadow:none!important}
+.stock-searchbar input{color:#edf2f8!important}
+.stock-hints button{border:1px solid #304056!important;border-radius:7px!important;background:#111c2b!important;color:#b4c0cf!important}
+.stock-hints button:hover{background:#202d25!important;border-color:#66834a!important;color:#d5f3b2!important}
+.stock-results .feature-card{min-height:140px!important;padding:15px!important;background:#131f30!important;border-color:#29384c!important;box-shadow:none!important}
+.stock-results .feature-value{color:#c3ed91!important}
+.footer{border-color:#29384c!important;color:#78899f!important}
+.space-photo{border:1px solid #304056!important;border-radius:10px!important}
+@media(max-width:700px){
+ main.wrap{width:calc(100% - 24px)!important;padding-top:18px!important}
+ .site-header{height:60px!important}
+ .hero{min-height:130px!important;padding:20px 17px!important}
+ .hero h1{font-size:35px!important}
+ .feature-nav{top:0!important;overflow-x:auto!important;flex-wrap:nowrap!important}
+ .feature-nav button{white-space:nowrap!important}
+ .stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .stat{min-width:0!important}
+ .grid,.feature-grid{grid-template-columns:1fr!important}
+ .feature-intro{padding:19px!important}
+ .stock-terminal{padding:15px!important}
+}
+
+</style>
 </head>
 <body>
 <header class="site-header"><div class="wrap head"><a class="brand" href="#" onclick="window.showPage(\'news\');return false"><div class="logo">N</div><span>NEWSROOM</span><small>GLOBAL BRIEFING</small></a><div class="header-right"><span class="header-live"><i></i> LIVE NEWS DESK</span><span class="headnote">매일 업데이트되는 글로벌 뉴스</span></div></div></header>
