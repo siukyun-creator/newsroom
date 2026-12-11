@@ -625,45 +625,69 @@ async function searchStocks(){
  const input=document.getElementById("stockSearchInput"),status=document.getElementById("stockSearchStatus"),results=document.getElementById("stockSearchResults");
  const q=input.value.trim();
  if(!q){status.textContent="검색할 회사 이름이나 티커를 입력해 주세요.";results.innerHTML="";return;}
- status.textContent="주식 종목을 검색하고 있습니다…";results.innerHTML="";
+ status.textContent="국내·해외 전체 종목 데이터베이스에서 검색 중…";results.innerHTML="";
+ const known=[
+  {keys:["삼성전자","samsung"],symbol:"005930.KS",name:"삼성전자"},
+  {keys:["부국철강","bukuk steel","bukuk"],symbol:"026940.KS",name:"부국철강"},
+  {keys:["sk하이닉스","하이닉스","sk hynix"],symbol:"000660.KS",name:"SK하이닉스"},
+  {keys:["현대차","현대자동차","hyundai"],symbol:"005380.KS",name:"현대자동차"},
+  {keys:["lg에너지솔루션","lg energy"],symbol:"373220.KS",name:"LG에너지솔루션"},
+  {keys:["네이버","naver"],symbol:"035420.KS",name:"NAVER"},
+  {keys:["카카오","kakao"],symbol:"035720.KS",name:"카카오"},
+  {keys:["애플","apple"],symbol:"AAPL",name:"Apple"},
+  {keys:["마이크로소프트","microsoft"],symbol:"MSFT",name:"Microsoft"},
+  {keys:["엔비디아","nvidia"],symbol:"NVDA",name:"NVIDIA"},
+  {keys:["테슬라","tesla"],symbol:"TSLA",name:"Tesla"},
+  {keys:["아마존","amazon"],symbol:"AMZN",name:"Amazon"},
+  {keys:["알파벳","구글","google"],symbol:"GOOGL",name:"Alphabet"},
+  {keys:["메타","페이스북","meta"],symbol:"META",name:"Meta"},
+  {keys:["넷플릭스","netflix"],symbol:"NFLX",name:"Netflix"}
+ ];
+ const normalized=q.toLocaleLowerCase().replace(/\\s+/g," ").trim();
+ let matches=known.filter(x=>x.keys.some(k=>k.includes(normalized)||normalized.includes(k)));
+ if(/^[A-Za-z0-9.^=-]+(\\.(KS|KQ))?$/i.test(q))matches.unshift({symbol:q.toUpperCase(),name:q.toUpperCase()});
  try{
-  const known=[
-   {keys:["삼성전자","samsung"],symbol:"005930.KS",name:"삼성전자"},
-   {keys:["부국철강","bukuk steel","bukuk"],symbol:"026940.KS",name:"부국철강"},
-   {keys:["sk하이닉스","하이닉스","sk hynix"],symbol:"000660.KS",name:"SK하이닉스"},
-   {keys:["현대차","현대자동차","hyundai"],symbol:"005380.KS",name:"현대자동차"},
-   {keys:["lg에너지솔루션","lg energy"],symbol:"373220.KS",name:"LG에너지솔루션"},
-   {keys:["네이버","naver"],symbol:"035420.KS",name:"NAVER"},
-   {keys:["카카오","kakao"],symbol:"035720.KS",name:"카카오"},
-   {keys:["애플","apple"],symbol:"AAPL",name:"Apple"},
-   {keys:["마이크로소프트","microsoft"],symbol:"MSFT",name:"Microsoft"},
-   {keys:["엔비디아","nvidia"],symbol:"NVDA",name:"NVIDIA"},
-   {keys:["테슬라","tesla"],symbol:"TSLA",name:"Tesla"},
-   {keys:["아마존","amazon"],symbol:"AMZN",name:"Amazon"},
-   {keys:["알파벳","구글","google"],symbol:"GOOGL",name:"Alphabet"},
-   {keys:["메타","페이스북","meta"],symbol:"META",name:"Meta"},
-   {keys:["넷플릭스","netflix"],symbol:"NFLX",name:"Netflix"}
+  // Yahoo 검색 API를 국내/해외 설정과 복수 호스트로 조회합니다.
+  const endpoints=[
+   "https://query1.finance.yahoo.com/v1/finance/search?q="+encodeURIComponent(q)+"&quotesCount=20&newsCount=0&lang=ko-KR&region=KR",
+   "https://query2.finance.yahoo.com/v1/finance/search?q="+encodeURIComponent(q)+"&quotesCount=20&newsCount=0&lang=ko-KR&region=KR",
+   "https://query1.finance.yahoo.com/v1/finance/search?q="+encodeURIComponent(q)+"&quotesCount=20&newsCount=0&lang=en-US&region=US"
   ];
-  const normalized=q.toLowerCase();
-  let matches=known.filter(x=>x.keys.some(k=>k.includes(normalized)||normalized.includes(k)));
-  if(/^[A-Za-z0-9.^=-]+(\.KS|\.KQ)?$/.test(q))matches.unshift({symbol:q.toUpperCase(),name:q.toUpperCase()});
-  if(!matches.length){
+  let apiMatches=[];
+  let lastError;
+  for(const url of endpoints){
    try{
-    const d=await yahooJSON("https://query1.finance.yahoo.com/v1/finance/search?q="+encodeURIComponent(q)+"&quotesCount=8&newsCount=0");
-    matches=(d.quotes||[]).filter(x=>["EQUITY","ETF","INDEX"].includes(x.quoteType)).slice(0,8).map(x=>({symbol:x.symbol,name:x.shortname||x.longname||x.symbol}));
-   }catch(searchError){
-    // 검색 API가 막혀도 티커 형식이면 종목 링크를 표시합니다.
-    if(/^[A-Za-z0-9.^=-]+(\\.KS|\\.KQ)?$/.test(q))matches=[{symbol:q.toUpperCase(),name:q.toUpperCase()}];
-    else throw searchError;
-   }
+    const d=await yahooJSON(url);
+    apiMatches=(d.quotes||[]).filter(x=>["EQUITY","ETF","INDEX"].includes(x.quoteType)&&x.symbol)
+     .map(x=>({symbol:x.symbol,name:x.shortname||x.longname||x.symbol}));
+    if(apiMatches.length)break;
+   }catch(e){lastError=e;}
   }
-  const unique=[...new Map(matches.map(x=>[x.symbol,x])).values()].slice(0,8);
-  if(!unique.length)throw Error("검색 결과가 없습니다.");
-  const quotes=await Promise.allSettled(unique.map(x=>getStockQuote(x.symbol,x.name)));
-  const cards=quotes.map((r,i)=>r.status==="fulfilled"?renderStockQuote(r.value):'<article class="feature-card"><h3>'+esc(unique[i].name)+'</h3><div class="feature-value">시세 연결 대기</div><p>'+esc(unique[i].symbol)+' · 실시간 숫자는 현재 연결되지 않았습니다.</p><a class="feature-link" href="https://finance.yahoo.com/quote/'+encodeURIComponent(unique[i].symbol)+'/" target="_blank" rel="noopener noreferrer">Yahoo Finance에서 시세 확인 ↗</a></article>');
-  results.innerHTML=cards.join("");
-  status.textContent="검색 결과 "+unique.length+"개 · 시세 연결이 안 될 때도 종목과 공식 시세 링크를 표시합니다.";
- }catch(e){status.textContent="종목 검색 서버에 연결할 수 없습니다. 삼성전자·애플·테슬라처럼 등록된 종목명이나 AAPL 같은 티커를 입력해 주세요.";console.error("주식 검색 실패",e);}
+  matches=[...matches,...apiMatches];
+  if(!matches.length&&lastError)throw lastError;
+  const unique=[...new Map(matches.map(x=>[x.symbol,x])).values()].slice(0,20);
+  if(!unique.length){
+   status.textContent="검색 결과가 없습니다. 회사 정식 명칭이나 종목코드로 다시 검색해 주세요.";
+   return;
+  }
+  // 검색 결과는 시세 조회를 기다리지 않고 즉시 표시합니다.
+  results.innerHTML=unique.map(x=>'<article class="feature-card"><h3>'+esc(x.name)+'</h3><div class="feature-value" data-stock-price="'+esc(x.symbol)+'">시세 불러오는 중…</div><p>'+esc(x.symbol)+' · 국내·해외 주식 검색</p><a class="feature-link" href="https://finance.yahoo.com/quote/'+encodeURIComponent(x.symbol)+'/" target="_blank" rel="noopener noreferrer">상세 시세 보기 ↗</a></article>').join("");
+  status.textContent="검색 결과 "+unique.length+"개 · 국내·해외 종목 검색";
+  const cards=await Promise.allSettled(unique.map(x=>getStockQuote(x.symbol,x.name)));
+  cards.forEach((r,i)=>{
+   const el=results.querySelector('[data-stock-price="'+CSS.escape(unique[i].symbol)+'"]');
+   if(!el)return;
+   if(r.status==="fulfilled"){
+    const x=r.value;
+    el.textContent=x.p===undefined?"시세 정보 없음":Number(x.p).toLocaleString("ko-KR",{maximumFractionDigits:2})+" "+x.currency;
+    const p=el.parentElement.querySelector("p");
+    if(p)p.textContent=esc(x.symbol)+" · "+(x.change===null?"등락률 확인 불가":(x.change>=0?"+":"")+x.change.toFixed(2)+"%")+" · Yahoo Finance";
+   }else el.textContent="시세 연결 대기 (상세 링크 이용)";
+  });
+ }catch(e){
+  status.textContent="주식 검색 서버 연결에 실패했습니다. 잠시 후 다시 시도하거나 종목코드를 입력해 주세요.";
+  console.error("주식 검색 실패",e);
+ }
 }
 async function loadEconomy(){
  const fx=document.getElementById("fxGrid"),gdp=document.getElementById("gdpGrid"),stocks=document.getElementById("stocksGrid"),status=document.getElementById("economyStatus");
