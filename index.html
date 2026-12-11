@@ -98,7 +98,7 @@ select{border:1px solid var(--line);background:#fff;border-radius:10px;padding:1
 .feature-card h3{font-size:15px;margin:0 0 8px}.feature-card p{font-size:11px;line-height:1.7;color:var(--muted);margin:5px 0}
 .feature-value{font-size:23px;font-weight:850;letter-spacing:-.04em;margin:9px 0}
 .feature-status{font-size:12px;color:var(--muted);padding:15px;background:white;border:1px solid var(--line);border-radius:13px;margin:12px 0}
-.space-photo{width:100%;max-height:430px;object-fit:cover;border-radius:15px;margin:12px 0}
+.space-photo{width:100%;max-height:520px;object-fit:cover;border-radius:15px;margin:12px 0}#worldMap{height:460px;width:100%;border-radius:12px;background:#eaf2fa;margin:12px 0}.map-panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:14px 0}
 .feature-link{color:var(--blue);font-size:11px;font-weight:800;text-decoration:none}
 @media(max-width:800px){.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.feature-grid{grid-template-columns:1fr}.feature-intro{padding:20px}}
@@ -123,12 +123,12 @@ select{border:1px solid var(--line);background:#fff;border-radius:10px;padding:1
 <section class="feature-page" id="worldPage" hidden>
  <div class="feature-intro"><div class="eyebrow">WORLD EXPLORER</div><h2>세계 탐험</h2><p>세계 각국의 수도, 인구, 지역, 통화 정보를 살펴보세요.</p></div>
  <div class="feature-tools"><input id="countrySearch" placeholder="국가 이름 검색..."><select id="regionFilter"><option value="">모든 지역</option><option value="Asia">아시아</option><option value="Europe">유럽</option><option value="Africa">아프리카</option><option value="Americas">아메리카</option><option value="Oceania">오세아니아</option></select></div>
- <div class="feature-status" id="worldStatus">국가 정보를 불러오는 중입니다.</div><div class="feature-grid" id="worldGrid"></div>
+ <div class="feature-status" id="worldStatus">국가 정보를 불러오는 중입니다.</div><div class="map-panel"><h3>🌐 세계 지도</h3><div id="worldMap" aria-label="세계 지도"></div></div><div class="feature-grid" id="worldGrid"></div>
 </section>
 <section class="feature-page" id="economyPage" hidden>
  <div class="feature-intro"><div class="eyebrow">GLOBAL ECONOMY</div><h2>세계 경제</h2><p>주요 통화의 환율과 국가별 경제성장률을 확인하세요. 지표는 공개 데이터 제공 시점 기준입니다.</p></div>
  <div class="sectionhead"><h2>주요 통화 환율</h2><span class="count" id="fxDate">데이터 확인 중</span></div><div class="feature-grid" id="fxGrid"></div>
- <div class="sectionhead"><h2>국가별 GDP 성장률</h2><span class="count">세계은행 공개 통계</span></div><div class="feature-grid" id="gdpGrid"></div>
+ <div class="sectionhead"><h2>국가별 GDP 성장률</h2><span class="count">세계은행 공개 통계</span></div><div class="feature-grid" id="gdpGrid"></div><div class="sectionhead"><h2>📊 주요 주식·증시</h2><span class="count">미국·한국 시장</span></div><div class="feature-grid" id="stocksGrid"></div>
  <div class="feature-status" id="economyStatus">경제 데이터를 불러오는 중입니다.</div>
 </section>
 <section class="feature-page" id="spacePage" hidden>
@@ -425,66 +425,87 @@ $("favoriteGrid").addEventListener("click",handleFavoriteClick);
 
 const featureNav=document.getElementById("featureNav");
 let featureLoaded={world:false,economy:false,space:false};
+
 async function getPublicJSON(url){
  const response=await fetch(PROXY+encodeURIComponent(url));
  if(!response.ok)throw Error("HTTP "+response.status);
  return response.json();
 }
+let countries=[],worldMap=null;
+function ensureWorldMap(){
+ if(worldMap||!window.L)return;
+ worldMap=L.map("worldMap").setView([20,0],2);
+ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:7,attribution:"© OpenStreetMap"}).addTo(worldMap);
+}
 function showPage(page){
  document.getElementById("newsPage").hidden=page!=="news";
- ["world","economy","space"].forEach(name=>document.getElementById(name+"Page").hidden=page!==name);
- featureNav.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ ["world","economy","space"].forEach(n=>document.getElementById(n+"Page").hidden=page!==n);
+ featureNav.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x.dataset.page===page));
  if(page!=="news"&&!featureLoaded[page]){featureLoaded[page]=true;if(page==="world")loadWorld();if(page==="economy")loadEconomy();if(page==="space")loadSpace();}
+ if(page==="world"){ensureWorldMap();setTimeout(()=>worldMap&&worldMap.invalidateSize(),200);}
 }
 window.showPage=showPage;
-let countries=[];
 function renderWorld(){
- const q=document.getElementById("countrySearch").value.trim().toLowerCase();
- const region=document.getElementById("regionFilter").value;
- const list=countries.filter(c=>(!region||c.region===region)&&(!q||c.name.common.toLowerCase().includes(q)||(c.translations?.kor?.common||"").toLowerCase().includes(q)||((c.capital||[]).join(" ")).toLowerCase().includes(q)));
+ const q=document.getElementById("countrySearch").value.trim().toLowerCase(),region=document.getElementById("regionFilter").value;
+ const list=countries.filter(c=>(!region||c.region===region)&&(!q||c.name.common.toLowerCase().includes(q)||(c.translations?.kor?.common||"").toLowerCase().includes(q)));
  document.getElementById("worldGrid").innerHTML=list.slice(0,180).map(c=>{
   const name=c.translations?.kor?.common||c.name.common;
-  const currency=Object.values(c.currencies||{}).map(x=>x.name+" ("+x.symbol+")").join(", ")||"정보 없음";
-  return '<article class="feature-card"><h3>'+esc(name)+'</h3><p>🌐 '+esc(c.region||"지역 정보 없음")+' · '+esc(c.subregion||"")+'</p><p>수도: '+esc((c.capital||["정보 없음"]).join(", "))+'</p><p>인구: '+Number(c.population||0).toLocaleString("ko-KR")+'명</p><p>통화: '+esc(currency)+'</p></article>';
+  return '<article class="feature-card"><h3>'+esc(name)+'</h3><p>수도: '+esc((c.capital||["정보 없음"]).join(", "))+'</p><p>인구: '+Number(c.population||0).toLocaleString("ko-KR")+'명</p></article>';
  }).join("")||'<div class="empty">검색 결과가 없습니다.</div>';
- document.getElementById("worldStatus").textContent="총 "+countries.length+"개 국가·지역 정보 제공 · 검색 결과 "+list.length+"개";
+ document.getElementById("worldStatus").textContent="국가·지역 "+countries.length+"개";
 }
 async function loadWorld(){
- const status=document.getElementById("worldStatus");
- try{countries=await getPublicJSON("https://restcountries.com/v3.1/all?fields=name,translations,capital,region,subregion,population,currencies");
- countries.sort((a,b)=>(a.translations?.kor?.common||a.name.common).localeCompare(b.translations?.kor?.common||b.name.common,"ko"));renderWorld();}
- catch(e){status.textContent="국가 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";console.error(e);}
+ try{
+  ensureWorldMap();
+  countries=await getPublicJSON("https://restcountries.com/v3.1/all?fields=name,translations,capital,region,population,latlng");
+  countries.sort((x,y)=>(x.translations?.kor?.common||x.name.common).localeCompare(y.translations?.kor?.common||y.name.common,"ko"));
+  renderWorld();
+  if(worldMap){countries.forEach(c=>{if(c.latlng?.length===2){const n=c.translations?.kor?.common||c.name.common;L.circleMarker(c.latlng,{radius:4}).addTo(worldMap).bindPopup("<b>"+esc(n)+"</b><br>"+esc((c.capital||[""])[0]));}});setTimeout(()=>worldMap.invalidateSize(),200);}
+ }catch(e){document.getElementById("worldStatus").textContent="국가 지도 데이터를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.";console.error(e);}
 }
 document.getElementById("countrySearch").addEventListener("input",renderWorld);
 document.getElementById("regionFilter").addEventListener("change",renderWorld);
 async function loadEconomy(){
- const fx=document.getElementById("fxGrid"),gdp=document.getElementById("gdpGrid"),status=document.getElementById("economyStatus");
+ const fx=document.getElementById("fxGrid"),gdp=document.getElementById("gdpGrid"),stocks=document.getElementById("stocksGrid"),status=document.getElementById("economyStatus");
  const currencies=[["USD","미국 달러"],["JPY","일본 엔"],["EUR","유로"],["CNY","중국 위안"],["GBP","영국 파운드"]];
  try{
-  const data=await getPublicJSON("https://api.frankfurter.dev/v1/latest?base=KRW&symbols=USD,JPY,EUR,CNY,GBP");
-  const rates=data.rates||{};
-  fx.innerHTML=currencies.map(([code,label])=>'<article class="feature-card"><h3>'+label+' ('+code+')</h3><div class="feature-value">'+(rates[code]?((1/rates[code]).toLocaleString("ko-KR",{maximumFractionDigits:2})+"원"):"정보 없음")+'</div><p>1 '+code+' 기준 원화 환산</p></article>').join("");
-  document.getElementById("fxDate").textContent="기준일 "+data.date;
- }catch(e){fx.innerHTML='<div class="feature-status">환율 정보를 불러오지 못했습니다.</div>';console.error(e);}
- const countriesInfo=[["KOR","대한민국"],["USA","미국"],["CHN","중국"],["JPN","일본"],["DEU","독일"]];
+  const d=await getPublicJSON("https://api.frankfurter.dev/v1/latest?base=KRW&symbols=USD,JPY,EUR,CNY,GBP"),r=d.rates||{};
+  fx.innerHTML=currencies.map(([c,n])=>'<article class="feature-card"><h3>'+n+' ('+c+')</h3><div class="feature-value">'+(r[c]?(1/r[c]).toLocaleString("ko-KR",{maximumFractionDigits:2})+"원":"정보 없음")+'</div><p>1 '+c+' 기준</p></article>').join("");
+  document.getElementById("fxDate").textContent="기준일 "+d.date;
+ }catch(e){fx.innerHTML='<div class="feature-status">환율 데이터를 불러오지 못했습니다.</div>';}
+ const countryCodes=[["KOR","대한민국"],["USA","미국"],["CHN","중국"],["JPN","일본"],["DEU","독일"]];
  try{
-  const results=await Promise.all(countriesInfo.map(async ([code,name])=>{
-   const data=await getPublicJSON("https://api.worldbank.org/v2/country/"+code+"/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=8");
-   const rows=Array.isArray(data?.[1])?data[1]:[];
-   const latest=rows.find(x=>x.value!==null);
-   return {name,year:latest?.date,value:latest?.value};
-  }));
-  gdp.innerHTML=results.map(x=>'<article class="feature-card"><h3>'+esc(x.name)+'</h3><div class="feature-value">'+(x.value===undefined?"자료 없음":Number(x.value).toFixed(2)+"%")+'</div><p>'+esc(x.year||"최근 공개 연도")+' GDP 성장률</p></article>').join("");
-  status.textContent="환율은 Frankfurter, GDP 성장률은 세계은행 공개 통계를 사용합니다. 통계 발표 시점에 따라 최신 연도가 다를 수 있습니다.";
- }catch(e){gdp.innerHTML='<div class="feature-status">GDP 통계를 불러오지 못했습니다.</div>';status.textContent="일부 경제 데이터를 불러오지 못했습니다.";console.error(e);}
+  const results=await Promise.all(countryCodes.map(async ([code,name])=>{const d=await getPublicJSON("https://api.worldbank.org/v2/country/"+code+"/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=8");const rows=Array.isArray(d?.[1])?d[1]:[];const x=rows.find(v=>v.value!==null);return {name,year:x?.date,value:x?.value};}));
+  gdp.innerHTML=results.map(x=>'<article class="feature-card"><h3>'+esc(x.name)+'</h3><div class="feature-value">'+(x.value===undefined?"자료 없음":Number(x.value).toFixed(2)+"%")+'</div><p>'+esc(x.year||"최근 발표")+' GDP 성장률</p></article>').join("");
+ }catch(e){gdp.innerHTML='<div class="feature-status">GDP 통계를 불러오지 못했습니다.</div>';}
+ const symbols=[["^GSPC","S&P 500"],["^IXIC","나스닥"],["^DJI","다우존스"],["005930.KS","삼성전자"],["000660.KS","SK하이닉스"]];
+ try{
+  const rows=await Promise.all(symbols.map(async ([symbol,label])=>{const d=await getPublicJSON("https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(symbol)+"?range=5d&interval=1d");const r=d.chart?.result?.[0],m=r?.meta||{};const p=m.regularMarketPrice??r?.indicators?.quote?.[0]?.close?.filter(v=>v!==null).slice(-1)[0],prev=m.chartPreviousClose??m.previousClose;return {symbol,label,p,change:p!==undefined&&prev?(p-prev)/prev*100:null,currency:m.currency||""};}));
+  stocks.innerHTML=rows.map(x=>'<article class="feature-card"><h3>'+esc(x.label)+'</h3><div class="feature-value">'+(x.p===undefined?"시세 없음":Number(x.p).toLocaleString("ko-KR",{maximumFractionDigits:2})+" "+esc(x.currency))+'</div><p>'+(x.change===null?"등락률 확인 불가":(x.change>=0?"+":"")+x.change.toFixed(2)+"%")+'</p><p>'+esc(x.symbol)+' · Yahoo Finance</p></article>').join("");
+ }catch(e){stocks.innerHTML='<div class="feature-status">주식 시세 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.</div>';console.error(e);}
+ status.textContent="주식 시세는 시장 상황에 따라 지연될 수 있으며, GDP는 최근 발표 통계입니다.";
 }
 async function loadSpace(){
  const status=document.getElementById("spaceStatus"),card=document.getElementById("spaceCard");
+ status.textContent="NASA 사진 연결 중입니다.";
  try{
-  const data=await getPublicJSON("https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY");
-  card.innerHTML='<h3>'+esc(data.title||"NASA 오늘의 천문 사진")+'</h3><p>'+esc(data.date||"")+'</p>'+(data.media_type==="image"?'<img class="space-photo" src="'+esc(data.url)+'" alt="NASA 오늘의 천문 사진">':(data.thumbnail_url?'<img class="space-photo" src="'+esc(data.thumbnail_url)+'" alt="NASA 오늘의 영상 썸네일">':""))+'<p>'+esc(data.explanation||"설명이 없습니다.")+'</p><a class="feature-link" href="'+esc(data.url||"https://apod.nasa.gov/apod/astropix.html")+'" target="_blank" rel="noopener noreferrer">NASA 원본 보기 ↗</a>';
-  status.textContent="NASA Astronomy Picture of the Day · "+(data.date||"");
- }catch(e){status.textContent="NASA 사진을 불러오지 못했습니다. NASA 서비스나 중계 연결을 확인해 주세요.";card.innerHTML='<p>NASA 오늘의 천문 사진은 <a class="feature-link" href="https://apod.nasa.gov/apod/astropix.html" target="_blank" rel="noopener noreferrer">NASA APOD 공식 사이트</a>에서도 볼 수 있습니다.</p>';console.error(e);}
+  let d=null;
+  try{d=await getPublicJSON("https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY");}catch(e){console.warn(e);}
+  if(d?.media_type==="image"&&d.url){
+   card.innerHTML='<h3>'+esc(d.title||"NASA 오늘의 천문 사진")+'</h3><p>'+esc(d.date||"")+'</p><img class="space-photo" src="'+esc(d.hdurl||d.url)+'" alt="NASA 사진"><p>'+esc(d.explanation||"")+'</p><a class="feature-link" href="'+esc(d.url)+'" target="_blank">NASA 원본 보기 ↗</a>';
+   status.textContent="NASA 오늘의 천문 사진";return;
+  }
+  const search=await getPublicJSON("https://images-api.nasa.gov/search?q=nebula%20galaxy&media_type=image&page_size=10");
+  const item=search.collection?.items?.find(x=>x.links?.some(l=>l.render==="image"));
+  if(!item)throw Error("No NASA image");
+  const meta=item.data[0],url=item.links.find(l=>l.render==="image").href;
+  card.innerHTML='<h3>'+esc(meta.title||"NASA 우주 사진")+'</h3><p>'+esc((meta.date_created||"").slice(0,10))+'</p><img class="space-photo" src="'+esc(url)+'" alt="NASA 우주 이미지"><p>'+esc(meta.description||"NASA 이미지 자료")+'</p><a class="feature-link" href="'+esc(meta.href||"https://images.nasa.gov/")+'" target="_blank">NASA 원본 보기 ↗</a>';
+  status.textContent="NASA 이미지 라이브러리에서 불러왔습니다.";
+ }catch(e){
+  status.textContent="사진 자동 연결에 실패했습니다. NASA 공식 페이지를 이용해 주세요.";
+  card.innerHTML='<a class="feature-link" href="https://apod.nasa.gov/apod/astropix.html" target="_blank">NASA 오늘의 천문 사진 열기 ↗</a>';
+  console.error(e);
+ }
 }
 
 renderTabs();load();setInterval(()=>{if(!busy)load();},5*60*1000);
@@ -493,24 +514,17 @@ renderTabs();load();setInterval(()=>{if(!busy)load();},5*60*1000);
 <style>
 [hidden]{display:none!important}
 </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 (function(){
+  var originalShowPage=window.showPage;
   function switchNewsroomPage(page){
     if(!["news","world","economy","space"].includes(page)) return;
     var news=document.getElementById("newsPage");
     var nav=document.getElementById("featureNav");
     if(!news||!nav) return;
-    news.hidden=page!=="news";
-    ["world","economy","space"].forEach(function(name){
-      var section=document.getElementById(name+"Page");
-      if(section) section.hidden=page!==name;
-    });
-    nav.querySelectorAll("button[data-page]").forEach(function(button){
-      button.classList.toggle("active",button.getAttribute("data-page")===page);
-    });
-    if(page==="world"&&typeof window.loadWorld==="function") window.loadWorld();
-    if(page==="economy"&&typeof window.loadEconomy==="function") window.loadEconomy();
-    if(page==="space"&&typeof window.loadSpace==="function") window.loadSpace();
+    if(typeof originalShowPage==="function") originalShowPage(page);
     window.scrollTo({top:0,behavior:"smooth"});
   }
   window.showPage=switchNewsroomPage;
