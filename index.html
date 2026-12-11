@@ -427,9 +427,17 @@ const featureNav=document.getElementById("featureNav");
 let featureLoaded={world:false,economy:false,space:false};
 
 async function getPublicJSON(url){
- const response=await fetch(PROXY+encodeURIComponent(url));
- if(!response.ok)throw Error("HTTP "+response.status);
- return response.json();
+ let directError=null;
+ try{
+  const direct=await fetch(url,{headers:{Accept:"application/json"}});
+  if(!direct.ok)throw Error("HTTP "+direct.status);
+  return await direct.json();
+ }catch(e){directError=e;}
+ try{
+  const response=await fetch(PROXY+encodeURIComponent(url));
+  if(!response.ok)throw Error("HTTP "+response.status);
+  return await response.json();
+ }catch(e){throw new Error("직접 연결 및 대체 연결 실패: "+(e.message||directError?.message||"network"));}
 }
 let countries=[],worldMap=null;
 function ensureWorldMap(){
@@ -450,14 +458,17 @@ function renderWorld(){
  const list=countries.filter(c=>(!region||c.region===region)&&(!q||c.name.common.toLowerCase().includes(q)||(c.translations?.kor?.common||"").toLowerCase().includes(q)));
  document.getElementById("worldGrid").innerHTML=list.slice(0,180).map(c=>{
   const name=c.translations?.kor?.common||c.name.common;
-  return '<article class="feature-card"><h3>'+esc(name)+'</h3><p>수도: '+esc((c.capital||["정보 없음"]).join(", "))+'</p><p>인구: '+Number(c.population||0).toLocaleString("ko-KR")+'명</p></article>';
+  const currency=Object.values(c.currencies||{}).map(v=>v.name+(v.symbol?" ("+v.symbol+")":"")).join(", ")||"정보 없음";
+  const languages=Object.values(c.languages||{}).join(", ")||"정보 없음";
+  const flag=c.flags?.svg||c.flags?.png||"";
+  return '<article class="feature-card">'+(flag?'<img src="'+esc(flag)+'" alt="'+esc(name)+' 국기" style="width:64px;height:42px;object-fit:contain;margin-bottom:10px">':"")+'<h3>'+esc(name)+'</h3><p>수도: '+esc((c.capital||["정보 없음"]).join(", "))+'</p><p>지역: '+esc([c.region,c.subregion].filter(Boolean).join(" · ")||"정보 없음")+'</p><p>인구: '+Number(c.population||0).toLocaleString("ko-KR")+'명</p><p>면적: '+(c.area?Number(c.area).toLocaleString("ko-KR")+" km²":"정보 없음")+'</p><p>통화: '+esc(currency)+'</p><p>언어: '+esc(languages)+'</p></article>';
  }).join("")||'<div class="empty">검색 결과가 없습니다.</div>';
  document.getElementById("worldStatus").textContent="국가·지역 "+countries.length+"개";
 }
 async function loadWorld(){
  try{
   ensureWorldMap();
-  countries=await getPublicJSON("https://restcountries.com/v3.1/all?fields=name,translations,capital,region,population,latlng");
+  countries=await getPublicJSON("https://restcountries.com/v3.1/all?fields=name,translations,capital,region,population,latlng,currencies,languages,area,flags");
   countries.sort((x,y)=>(x.translations?.kor?.common||x.name.common).localeCompare(y.translations?.kor?.common||y.name.common,"ko"));
   renderWorld();
   if(worldMap){countries.forEach(c=>{if(c.latlng?.length===2){const n=c.translations?.kor?.common||c.name.common;L.circleMarker(c.latlng,{radius:4}).addTo(worldMap).bindPopup("<b>"+esc(n)+"</b><br>"+esc((c.capital||[""])[0]));}});setTimeout(()=>worldMap.invalidateSize(),200);}
@@ -487,23 +498,43 @@ async function loadEconomy(){
 }
 async function loadSpace(){
  const status=document.getElementById("spaceStatus"),card=document.getElementById("spaceCard");
- status.textContent="NASA 사진 연결 중입니다.";
+ status.textContent="NASA 사진을 불러오는 중입니다.";
+ const showImage=(title,date,url,description,sourceUrl)=>{
+  card.innerHTML='<h3>'+esc(title)+'</h3><p>'+esc(date||"")+'</p><img class="space-photo" id="nasaPhoto" src="'+esc(url)+'" alt="NASA 우주 사진" referrerpolicy="no-referrer"><p>'+esc(description||"NASA 이미지 자료")+'</p><a class="feature-link" href="'+esc(sourceUrl||url)+'" target="_blank" rel="noopener noreferrer">NASA 원본 보기 ↗</a>';
+  const img=document.getElementById("nasaPhoto");
+  img.addEventListener("error",()=>{status.textContent="이 사진 주소를 열 수 없습니다. 다른 NASA 사진을 찾는 중입니다.";},{once:true});
+ };
  try{
   let d=null;
-  try{d=await getPublicJSON("https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY");}catch(e){console.warn(e);}
+  try{
+   const response=await fetch("https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY",{cache:"no-store"});
+   if(!response.ok)throw Error("APOD HTTP "+response.status);
+   d=await response.json();
+  }catch(e){console.warn("NASA APOD 실패:",e);}
   if(d?.media_type==="image"&&d.url){
-   card.innerHTML='<h3>'+esc(d.title||"NASA 오늘의 천문 사진")+'</h3><p>'+esc(d.date||"")+'</p><img class="space-photo" src="'+esc(d.hdurl||d.url)+'" alt="NASA 사진"><p>'+esc(d.explanation||"")+'</p><a class="feature-link" href="'+esc(d.url)+'" target="_blank">NASA 원본 보기 ↗</a>';
-   status.textContent="NASA 오늘의 천문 사진";return;
+   showImage(d.title||"NASA 오늘의 천문 사진",d.date,d.hdurl||d.url,d.explanation,d.url);
+   status.textContent="NASA 오늘의 천문 사진";
+   return;
   }
-  const search=await getPublicJSON("https://images-api.nasa.gov/search?q=nebula%20galaxy&media_type=image&page_size=10");
-  const item=search.collection?.items?.find(x=>x.links?.some(l=>l.render==="image"));
-  if(!item)throw Error("No NASA image");
-  const meta=item.data[0],url=item.links.find(l=>l.render==="image").href;
-  card.innerHTML='<h3>'+esc(meta.title||"NASA 우주 사진")+'</h3><p>'+esc((meta.date_created||"").slice(0,10))+'</p><img class="space-photo" src="'+esc(url)+'" alt="NASA 우주 이미지"><p>'+esc(meta.description||"NASA 이미지 자료")+'</p><a class="feature-link" href="'+esc(meta.href||"https://images.nasa.gov/")+'" target="_blank">NASA 원본 보기 ↗</a>';
-  status.textContent="NASA 이미지 라이브러리에서 불러왔습니다.";
+  const queries=["nebula galaxy","Earth from space","Mars NASA"];
+  let items=[];
+  for(const q of queries){
+   try{
+    const response=await fetch("https://images-api.nasa.gov/search?q="+encodeURIComponent(q)+"&media_type=image&page_size=20");
+    if(!response.ok)throw Error("NASA Images HTTP "+response.status);
+    const data=await response.json();
+    items.push(...(data.collection?.items||[]));
+    if(items.length)break;
+   }catch(e){console.warn("NASA 이미지 검색 실패:",q,e);}
+  }
+  const item=items.find(x=>x.links?.some(l=>l.render==="image"&&l.href)&&x.data?.[0]?.title);
+  if(!item)throw Error("NASA 이미지 결과 없음");
+  const meta=item.data[0],link=item.links.find(l=>l.render==="image"&&l.href);
+  showImage(meta.title||"NASA 우주 사진",(meta.date_created||"").slice(0,10),link.href,meta.description||"NASA 이미지 자료",meta.href||link.href);
+  status.textContent="NASA 이미지 라이브러리에서 사진을 가져왔습니다.";
  }catch(e){
-  status.textContent="사진 자동 연결에 실패했습니다. NASA 공식 페이지를 이용해 주세요.";
-  card.innerHTML='<a class="feature-link" href="https://apod.nasa.gov/apod/astropix.html" target="_blank">NASA 오늘의 천문 사진 열기 ↗</a>';
+  status.textContent="NASA 사진을 자동으로 불러오지 못했습니다. 아래 NASA 사진 자료실에서 볼 수 있습니다.";
+  card.innerHTML='<a class="feature-link" href="https://images.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA 이미지 자료실 열기 ↗</a><p>사진 API 연결이 복구되면 이곳에 자동으로 표시됩니다.</p>';
   console.error(e);
  }
 }
