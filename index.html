@@ -115,10 +115,10 @@ select{border:1px solid var(--line);background:#fff;border-radius:10px;padding:1
 </section>
 
 <nav class="feature-nav" id="featureNav">
- <button class="active" data-page="news">📰 뉴스</button>
- <button data-page="world">🌍 세계 탐험</button>
- <button data-page="economy">📈 경제</button>
- <button data-page="space">🚀 우주</button>
+ <button type="button" class="active" data-page="news" onclick="window.showPage('news')">📰 뉴스</button>
+ <button type="button" data-page="world" onclick="window.showPage('world')">🌍 세계 탐험</button>
+ <button type="button" data-page="economy" onclick="window.showPage('economy')">📈 경제</button>
+ <button type="button" data-page="space" onclick="window.showPage('space')">🚀 우주</button>
 </nav>
 <section class="feature-page" id="worldPage" hidden>
  <div class="feature-intro"><div class="eyebrow">WORLD EXPLORER</div><h2>세계 탐험</h2><p>세계 각국의 수도, 인구, 지역, 통화 정보를 살펴보세요.</p></div>
@@ -436,7 +436,7 @@ function showPage(page){
  featureNav.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
  if(page!=="news"&&!featureLoaded[page]){featureLoaded[page]=true;if(page==="world")loadWorld();if(page==="economy")loadEconomy();if(page==="space")loadSpace();}
 }
-featureNav.addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page);});
+window.showPage=showPage;
 let countries=[];
 function renderWorld(){
  const q=document.getElementById("countrySearch").value.trim().toLowerCase();
