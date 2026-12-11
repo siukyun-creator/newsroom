@@ -273,6 +273,34 @@ async function fetchSource(source){
  return parseFeed(text,source);
 }
 
+const TRANSLATION_CACHE_KEY="newsroom_title_translations_v1";
+let titleTranslationCache={};
+try{titleTranslationCache=JSON.parse(localStorage.getItem(TRANSLATION_CACHE_KEY)||"{}");}catch{titleTranslationCache={};}
+async function translateHeadline(title){
+ if(titleTranslationCache[title])return titleTranslationCache[title];
+ const endpoint="https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ko&dt=t&q="+encodeURIComponent(title);
+ const response=await fetch(PROXY+encodeURIComponent(endpoint));
+ if(!response.ok)throw Error("번역 서버 응답 오류");
+ const data=await response.json();
+ const translated=Array.isArray(data?.[0])?data[0].map(part=>part?.[0]||"").join("").trim():"";
+ if(!translated)throw Error("번역 결과 없음");
+ titleTranslationCache[title]=translated;
+ try{localStorage.setItem(TRANSLATION_CACHE_KEY,JSON.stringify(titleTranslationCache));}catch{}
+ return translated;
+}
+async function translateOverseasHeadlines(items){
+ const targets=items.filter(a=>isOverseas(a)&&a.title&&!/[가-힣]/.test(a.title));
+ let next=0,done=0;
+ async function worker(){
+  while(next<targets.length){
+   const item=targets[next++];
+   try{item.title=await translateHeadline(item.title);}catch(error){console.warn("제목 번역 실패:",item.source,item.title,error);}
+   done++;
+   if(done%10===0){$("status").textContent="해외 기사 제목 번역 중… "+done+"/"+targets.length;}
+  }
+ }
+ await Promise.all(Array.from({length:4},()=>worker()));
+}
 function recommendationScore(a){
  const age=Math.max(0,(Date.now()-a.date.getTime())/3600000);
  const freshness=Math.max(0,48-age)/48*5;
@@ -333,7 +361,9 @@ async function load(){
  let all=[],ok=0,failed=[];
  connectedSourceNames=new Set();
  results.forEach((r,i)=>{if(r.status==="fulfilled"){ok++;connectedSourceNames.add(allowedSources[i].name);all.push(...r.value);}else failed.push(allowedSources[i].name);});
- const seen=new Set();articles=all.filter(a=>{const k=a.link.split("?")[0];if(seen.has(k))return false;seen.add(k);return true;}).sort((a,b)=>b.date-a.date);
+ const seen=new Set();articles=all.filter(a=>{const k=a.link.split("?")[0];if(seen.has(k))return false;seen.add(k);return true;});
+ await translateOverseasHeadlines(articles);
+ articles.sort((a,b)=>b.date-a.date);
  $("totalCount").textContent=articles.length.toLocaleString("ko-KR");$("sourceCount").textContent=ok+" / "+allowedSources.length;$("lastUpdated").textContent=new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
  const opts=[...connectedSourceNames].sort((a,b)=>a.localeCompare(b,"ko"));
  const old=$("sourceFilter").value;$("sourceFilter").innerHTML='<option value="all">전체 언론사</option>'+opts.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join("");$("sourceFilter").value=opts.includes(old)?old:"all";
