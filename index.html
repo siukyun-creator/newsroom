@@ -124,6 +124,38 @@ h1{font-size:clamp(38px,5.5vw,58px);letter-spacing:-.075em}
 .feature-tools input{flex:1;min-width:220px}.feature-tools button{min-height:42px}
 #worldMap{height:500px;border-radius:16px}
 @media(max-width:600px){main{padding-top:22px}.hero{margin-bottom:16px}.feature-intro{padding:22px}.feature-intro h2{font-size:25px}}
+
+/* Stock search redesign */
+.stock-terminal{margin:30px 0 34px;padding:26px;background:#fff;border:1px solid #dce5f1;border-radius:25px;box-shadow:0 18px 48px rgba(24,54,94,.09)}
+.stock-topline{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:22px}
+.stock-kicker{font-size:10px;font-weight:900;letter-spacing:.2em;color:#3975d8}
+.stock-topline h2{font-size:27px;letter-spacing:-.06em;margin:7px 0 5px;color:#142b4b}
+.stock-topline p{font-size:12px;color:#75849a;margin:0}
+.stock-live{display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #dcefe6;border-radius:99px;background:#f3fbf7;color:#32815f;font-size:9px;font-weight:900;letter-spacing:.08em}
+.stock-live i{width:7px;height:7px;border-radius:50%;background:#27b77b;box-shadow:0 0 0 4px #e0f6eb}
+.stock-searchbar{display:flex;align-items:center;gap:10px;padding:8px 9px 8px 15px;border:1.5px solid #d8e3f1;border-radius:16px;background:#f8faff;transition:.2s}
+.stock-searchbar:focus-within{border-color:#6c99e9;box-shadow:0 0 0 4px #3975d817;background:#fff}
+.stock-search-icon{font-size:27px;color:#7187a7;line-height:1}
+.stock-searchbar input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#182c49;font-size:14px;padding:12px 4px}
+.stock-searchbar input::placeholder{color:#9aa8ba}
+.stock-searchbar .refresh{border:0;background:linear-gradient(135deg,#3979e6,#2456b8);color:white;padding:13px 19px;border-radius:11px;box-shadow:0 6px 14px #2c66cb35}
+.stock-searchbar .refresh:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.stock-hints{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:13px 2px 23px}
+.stock-hints>span{font-size:10px;color:#93a0b2;margin-right:3px}
+.stock-hints button{border:1px solid #e3eaf3;border-radius:99px;background:#fff;color:#63748d;padding:7px 11px;font-size:10px;cursor:pointer}
+.stock-hints button:hover{border-color:#9bb8e9;background:#f1f6ff;color:#285eb8}
+.stock-result-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #edf1f6;padding:17px 2px 12px}
+.stock-result-head strong{font-size:13px;color:#263b58}
+.stock-result-head span{font-size:10px;color:#8795a8}
+.stock-results{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stock-results .feature-card{position:relative;min-height:158px;padding:17px;border:1px solid #e5ebf3;background:linear-gradient(145deg,#fff,#fbfcff);box-shadow:0 5px 18px rgba(29,53,84,.04)}
+.stock-results .feature-card h3{font-size:14px;color:#233b5c}
+.stock-results .feature-value{font-size:22px;min-height:29px;margin:10px 0 5px;color:#1c4f9e}
+.stock-results .feature-card p{font-size:10px;color:#8290a3}
+.stock-results .feature-link{display:inline-block;margin-top:5px}
+@media(max-width:760px){.stock-results{grid-template-columns:repeat(2,minmax(0,1fr))}.stock-terminal{padding:20px}}
+@media(max-width:520px){.stock-results{grid-template-columns:1fr}.stock-topline{display:block}.stock-live{display:inline-flex;margin-top:13px}.stock-searchbar{flex-wrap:wrap}.stock-searchbar input{flex:1 1 calc(100% - 45px)}.stock-searchbar .refresh{width:100%}.stock-result-head{align-items:flex-start;flex-direction:column}}
+
 </style>
 <!-- NEWSROOM deployment refresh 2026-12-11 -->
 </head>
@@ -149,9 +181,7 @@ h1{font-size:clamp(38px,5.5vw,58px);letter-spacing:-.075em}
 <section class="feature-page" id="economyPage" hidden>
  <div class="feature-intro"><div class="eyebrow">GLOBAL ECONOMY</div><h2>세계 경제</h2><p>주요 통화의 환율과 국가별 경제성장률을 확인하세요. 지표는 공개 데이터 제공 시점 기준입니다.</p></div>
  <div class="sectionhead"><h2>주요 통화 환율</h2><span class="count" id="fxDate">데이터 확인 중</span></div><div class="feature-grid" id="fxGrid"></div>
- <div class="sectionhead"><h2>국가별 GDP 성장률</h2><span class="count">세계은행 공개 통계</span></div><div class="feature-grid" id="gdpGrid"></div><div class="sectionhead"><h2>📊 주식 검색</h2><span class="count">종목명 또는 티커 검색</span></div>
- <div class="feature-tools"><input id="stockSearchInput" type="search" placeholder="예: 삼성전자, 애플, 테슬라, 005930.KS" aria-label="주식 검색"><button class="refresh" id="stockSearchButton" type="button">검색</button></div>
- <div class="feature-status" id="stockSearchStatus">종목명이나 티커를 입력해 검색하세요.</div><div class="feature-grid" id="stockSearchResults"></div>
+ <div class="sectionhead"><h2>국가별 GDP 성장률</h2><span class="count">세계은행 공개 통계</span></div><div class="feature-grid" id="gdpGrid"></div><section class="stock-terminal"><div class="stock-topline"><div><span class="stock-kicker">MARKET SEARCH</span><h2>주식 탐색</h2><p>국내부터 글로벌 시장까지, 종목명·티커로 빠르게 찾아보세요.</p></div><div class="stock-live"><i></i> MARKET DATA</div></div><div class="stock-searchbar"><span class="stock-search-icon">⌕</span><input id="stockSearchInput" type="search" placeholder="회사명 또는 종목코드 검색  ·  삼성전자, 부국철강, AAPL" aria-label="주식 검색" autocomplete="off"><button class="refresh" id="stockSearchButton" type="button">검색하기 <span>→</span></button></div><div class="stock-hints"><span>인기 검색</span><button type="button" data-stock-query="삼성전자">삼성전자</button><button type="button" data-stock-query="엔비디아">엔비디아</button><button type="button" data-stock-query="부국철강">부국철강</button><button type="button" data-stock-query="AAPL">AAPL</button><button type="button" data-stock-query="005930.KS">005930.KS</button></div><div class="stock-result-head"><strong>검색 결과</strong><span id="stockSearchStatus" aria-live="polite">검색어를 입력하면 결과가 여기에 표시됩니다.</span></div><div class="feature-grid stock-results" id="stockSearchResults"></div></section>
  <div class="sectionhead"><h2>주요 주식·증시</h2><span class="count">미국·한국 시장</span></div><div class="feature-grid" id="stocksGrid"></div>
  <div class="feature-status" id="economyStatus">경제 데이터를 불러오는 중입니다.</div>
 </section>
@@ -598,17 +628,21 @@ async function loadWorld(){
 document.getElementById("countrySearch").addEventListener("input",renderWorld);
 document.getElementById("regionFilter").addEventListener("change",renderWorld);
 async function yahooJSON(url){
- const attempts=[
-  ()=>fetch(url,{cache:"no-store",headers:{Accept:"application/json"}}),
-  ()=>fetch(PROXY+encodeURIComponent(url),{cache:"no-store"}),
-  ()=>fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(url),{cache:"no-store"})
+ const targets=[
+  url,
+  PROXY+encodeURIComponent(url),
+  "https://api.allorigins.win/raw?url="+encodeURIComponent(url)
  ];
- let last;
- for(const attempt of attempts){
-  try{const response=await attempt();if(!response.ok)throw Error("HTTP "+response.status);return await response.json();}
-  catch(e){last=e;}
- }
- throw last||Error("주식 데이터 연결 실패");
+ const attempts=targets.map(async target=>{
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),4500);
+  try{
+   const response=await fetch(target,{cache:"no-store",headers:{Accept:"application/json"},signal:controller.signal});
+   if(!response.ok)throw Error("HTTP "+response.status);
+   return await response.json();
+  }finally{clearTimeout(timer);}
+ });
+ return await Promise.any(attempts);
 }
 async function getStockQuote(symbol,label){
  const d=await yahooJSON("https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(symbol)+"?range=5d&interval=1d");
@@ -624,8 +658,9 @@ function renderStockQuote(x){
 async function searchStocks(){
  const input=document.getElementById("stockSearchInput"),status=document.getElementById("stockSearchStatus"),results=document.getElementById("stockSearchResults");
  const q=input.value.trim();
- if(!q){status.textContent="검색할 회사 이름이나 티커를 입력해 주세요.";results.innerHTML="";return;}
- status.textContent="국내·해외 전체 종목 데이터베이스에서 검색 중…";results.innerHTML="";
+ if(!q){status.textContent="검색어를 입력해 주세요.";results.innerHTML="";return;}
+ const requestId=(window.stockSearchRequestId||0)+1;window.stockSearchRequestId=requestId;
+ status.textContent="검색 중…";results.innerHTML='<div class="empty">종목을 찾고 있습니다.</div>';
  const known=[
   {keys:["삼성전자","samsung"],symbol:"005930.KS",name:"삼성전자"},
   {keys:["부국철강","bukuk steel","bukuk"],symbol:"026940.KS",name:"부국철강"},
@@ -643,49 +678,41 @@ async function searchStocks(){
   {keys:["메타","페이스북","meta"],symbol:"META",name:"Meta"},
   {keys:["넷플릭스","netflix"],symbol:"NFLX",name:"Netflix"}
  ];
- const normalized=q.toLocaleLowerCase().replace(/\\s+/g," ").trim();
+ const normalized=q.toLocaleLowerCase().replace(/\s+/g," ").trim();
  let matches=known.filter(x=>x.keys.some(k=>k.includes(normalized)||normalized.includes(k)));
- if(/^[A-Za-z0-9.^=-]+(\\.(KS|KQ))?$/i.test(q))matches.unshift({symbol:q.toUpperCase(),name:q.toUpperCase()});
- try{
-  // Yahoo 검색 API를 국내/해외 설정과 복수 호스트로 조회합니다.
-  const endpoints=[
-   "https://query1.finance.yahoo.com/v1/finance/search?q="+encodeURIComponent(q)+"&quotesCount=20&newsCount=0&lang=ko-KR&region=KR",
-   "https://query2.finance.yahoo.com/v1/finance/search?q="+encodeURIComponent(q)+"&quotesCount=20&newsCount=0&lang=ko-KR&region=KR",
-   "https://query1.finance.yahoo.com/v1/finance/search?q="+encodeURIComponent(q)+"&quotesCount=20&newsCount=0&lang=en-US&region=US"
-  ];
-  let apiMatches=[];
-  let lastError;
-  for(const url of endpoints){
+ if(/^[A-Za-z0-9.^=-]+(\.(KS|KQ))?$/i.test(q))matches.unshift({symbol:q.toUpperCase(),name:q.toUpperCase()});
+ const renderCards=items=>{
+  if(requestId!==window.stockSearchRequestId)return;
+  results.innerHTML=items.map(x=>'<article class="feature-card"><h3>'+esc(x.name)+'</h3><div class="feature-value" data-stock-price="'+esc(x.symbol)+'">시세 확인 중…</div><p>'+esc(x.symbol)+' · 주식 종목</p><a class="feature-link" href="https://finance.yahoo.com/quote/'+encodeURIComponent(x.symbol)+'/" target="_blank" rel="noopener noreferrer">상세 시세 보기 ↗</a></article>').join("");
+  items.forEach(async x=>{
    try{
-    const d=await yahooJSON(url);
-    apiMatches=(d.quotes||[]).filter(x=>["EQUITY","ETF","INDEX"].includes(x.quoteType)&&x.symbol)
-     .map(x=>({symbol:x.symbol,name:x.shortname||x.longname||x.symbol}));
-    if(apiMatches.length)break;
-   }catch(e){lastError=e;}
-  }
-  matches=[...matches,...apiMatches];
-  if(!matches.length&&lastError)throw lastError;
-  const unique=[...new Map(matches.map(x=>[x.symbol,x])).values()].slice(0,20);
-  if(!unique.length){
-   status.textContent="검색 결과가 없습니다. 회사 정식 명칭이나 종목코드로 다시 검색해 주세요.";
-   return;
-  }
-  // 검색 결과는 시세 조회를 기다리지 않고 즉시 표시합니다.
-  results.innerHTML=unique.map(x=>'<article class="feature-card"><h3>'+esc(x.name)+'</h3><div class="feature-value" data-stock-price="'+esc(x.symbol)+'">시세 불러오는 중…</div><p>'+esc(x.symbol)+' · 국내·해외 주식 검색</p><a class="feature-link" href="https://finance.yahoo.com/quote/'+encodeURIComponent(x.symbol)+'/" target="_blank" rel="noopener noreferrer">상세 시세 보기 ↗</a></article>').join("");
-  status.textContent="검색 결과 "+unique.length+"개 · 국내·해외 종목 검색";
-  const cards=await Promise.allSettled(unique.map(x=>getStockQuote(x.symbol,x.name)));
-  cards.forEach((r,i)=>{
-   const el=results.querySelector('[data-stock-price="'+CSS.escape(unique[i].symbol)+'"]');
-   if(!el)return;
-   if(r.status==="fulfilled"){
-    const x=r.value;
-    el.textContent=x.p===undefined?"시세 정보 없음":Number(x.p).toLocaleString("ko-KR",{maximumFractionDigits:2})+" "+x.currency;
+    const quote=await getStockQuote(x.symbol,x.name);
+    if(requestId!==window.stockSearchRequestId)return;
+    const el=[...results.querySelectorAll("[data-stock-price]")].find(node=>node.dataset.stockPrice===x.symbol);
+    if(!el)return;
+    el.textContent=quote.p===undefined?"시세 정보 없음":Number(quote.p).toLocaleString("ko-KR",{maximumFractionDigits:2})+" "+quote.currency;
     const p=el.parentElement.querySelector("p");
-    if(p)p.textContent=esc(x.symbol)+" · "+(x.change===null?"등락률 확인 불가":(x.change>=0?"+":"")+x.change.toFixed(2)+"%")+" · Yahoo Finance";
-   }else el.textContent="시세 연결 대기 (상세 링크 이용)";
+    if(p)p.textContent=x.symbol+" · "+(quote.change===null?"등락률 확인 불가":(quote.change>=0?"+":"")+quote.change.toFixed(2)+"%");
+   }catch(e){
+    if(requestId!==window.stockSearchRequestId)return;
+    const el=[...results.querySelectorAll("[data-stock-price]")].find(node=>node.dataset.stockPrice===x.symbol);
+    if(el)el.textContent="시세 연결 대기";
+   }
   });
+ };
+ // 이미 알고 있는 종목은 검색 서버 응답을 기다리지 않고 즉시 출력
+ if(matches.length){const initial=[...new Map(matches.map(x=>[x.symbol,x])).values()];renderCards(initial);status.textContent="빠른 검색 결과 "+initial.length+"개 · 추가 종목 검색 중…";}
+ try{
+  const url="https://query1.finance.yahoo.com/v1/finance/search?q="+encodeURIComponent(q)+"&quotesCount=12&newsCount=0&lang=ko-KR&region=KR";
+  const d=await yahooJSON(url);
+  const remote=(d.quotes||[]).filter(x=>["EQUITY","ETF","INDEX"].includes(x.quoteType)&&x.symbol).map(x=>({symbol:x.symbol,name:x.shortname||x.longname||x.symbol}));
+  const all=[...new Map([...matches,...remote].map(x=>[x.symbol,x])).values()].slice(0,12);
+  if(!all.length){status.textContent="검색 결과가 없습니다. 회사명이나 종목코드를 확인해 주세요.";results.innerHTML="";return;}
+  renderCards(all);status.textContent="검색 결과 "+all.length+"개 · 시세는 검색 후 순차 표시됩니다.";
  }catch(e){
-  status.textContent="주식 검색 서버 연결에 실패했습니다. 잠시 후 다시 시도하거나 종목코드를 입력해 주세요.";
+  if(requestId!==window.stockSearchRequestId)return;
+  if(matches.length){status.textContent="빠른 검색 결과 "+matches.length+"개 · 전체 종목 검색 서버는 잠시 연결되지 않습니다.";}
+  else{status.textContent="검색 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.";results.innerHTML="";}
   console.error("주식 검색 실패",e);
  }
 }
@@ -709,6 +736,7 @@ async function loadEconomy(){
 }
 document.getElementById("stockSearchButton").addEventListener("click",searchStocks);
 document.getElementById("stockSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")searchStocks();});
+document.querySelectorAll("[data-stock-query]").forEach(button=>button.addEventListener("click",()=>{document.getElementById("stockSearchInput").value=button.dataset.stockQuery;searchStocks();}));
 
 async function loadSpace(){
  const status=document.getElementById("spaceStatus"),card=document.getElementById("spaceCard");
