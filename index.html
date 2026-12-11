@@ -158,9 +158,56 @@ h1{font-size:clamp(38px,5.5vw,58px);letter-spacing:-.075em}
 
 </style>
 <!-- NEWSROOM deployment refresh 2026-12-11 -->
+<style>
+:root{--bg:#f5f7fb;--ink:#15243a;--muted:#718096;--line:#e5eaf2;--blue:#315fd5;--blue-soft:#edf2ff;--shadow:0 12px 34px rgba(25,43,75,.065)}
+html{scroll-behavior:smooth}body{background:#f5f7fb;color:#15243a;font-family:Inter,"Pretendard","Noto Sans KR","Segoe UI",sans-serif;letter-spacing:-.015em}
+.site-header{height:78px;background:#ffffffed;border-bottom:1px solid #e7ecf4;box-shadow:0 5px 22px #1c2e4f09;backdrop-filter:blur(18px)}
+.site-header .head{height:100%}.site-header .brand{gap:12px;text-decoration:none;color:#172b49;font-size:15px;letter-spacing:.13em}
+.site-header .brand small{font-size:9px;letter-spacing:.16em;color:#8b98aa;font-weight:800;margin-left:3px;padding-left:13px;border-left:1px solid #e4e9f1}
+.site-header .logo{width:39px;height:39px;border-radius:12px;background:linear-gradient(145deg,#527ff0,#234aaf);font-size:18px}
+.header-right{display:flex;align-items:center;gap:18px}.header-live{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #dcefe5;background:#f3fbf6;color:#34815f;border-radius:999px;font-size:9px;font-weight:900;letter-spacing:.1em}
+.header-live i{width:7px;height:7px;border-radius:50%;background:#20b77a;box-shadow:0 0 0 4px #e1f5e9}
+main.wrap{width:min(1240px,calc(100% - 48px));padding-top:38px}
+.hero{position:relative;overflow:hidden;align-items:center;min-height:194px;padding:30px 34px;margin:0 0 22px;border:1px solid #e2e9f5;border-radius:25px;background:linear-gradient(112deg,#fff 0%,#f7f9ff 58%,#edf3ff 100%);box-shadow:0 12px 32px #2039630e}
+.hero:after{content:"";position:absolute;right:5%;top:-115px;width:330px;height:330px;border-radius:50%;border:1px solid #dce7fb;box-shadow:0 0 0 28px #eaf0fc55,0 0 0 58px #eaf0fc33;pointer-events:none}
+.hero>div:first-child{position:relative;z-index:1}.hero .eyebrow{font-size:10px;color:#426bd0;letter-spacing:.2em}
+.hero h1{font-size:clamp(36px,4.8vw,52px);margin:13px 0 10px;color:#152b4c;letter-spacing:-.075em}.hero .subtitle{font-size:13px;color:#74839a}
+.today{position:relative;z-index:1;padding:13px 17px;border:1px solid #e2e9f3;border-radius:15px;background:#ffffffc9;text-align:left;min-width:150px}
+.today strong{font-size:15px;color:#263d60}.today span{font-size:9px;letter-spacing:.1em;color:#94a0b1}
+.feature-nav{position:sticky;top:86px;z-index:15;display:flex;gap:7px;padding:9px;margin:0 0 25px;border:1px solid #e5eaf2;border-radius:17px;background:#ffffffed;box-shadow:0 9px 25px #1f34580f;backdrop-filter:blur(14px)}
+.feature-nav button{border:0;border-radius:11px;padding:12px 19px;color:#66758b;font-size:12px;font-weight:850;transition:.18s}
+.feature-nav button.active{background:#1d3762;color:#fff;box-shadow:0 5px 12px #1d376226}.feature-nav button:hover:not(.active){background:#f0f4fb;color:#294d87}
+.stats{gap:12px;margin:0 0 17px}.stat{flex:1;min-width:145px;padding:17px 20px;border:1px solid #e6ebf3;border-radius:17px;background:linear-gradient(145deg,#fff,#fbfcff);box-shadow:0 7px 22px #1a30520a}
+.stat span{font-size:10px;color:#8592a5;font-weight:700}.stat b{font-size:23px;color:#1b355b}
+.toolbar{padding:17px;border:1px solid #e5eaf2;border-radius:19px;background:#fff;box-shadow:0 10px 28px #1c30520e}
+.tabs{gap:6px}.tab{padding:10px 15px;border-radius:10px;font-size:11px}.tab.active{background:#eaf0ff;color:#2856bb}
+.scope-tabs{gap:8px;margin-bottom:13px}.scope-tab{padding:9px 16px;border-radius:10px;border:1px solid #e5eaf2;background:#fff;color:#68788f;font-size:11px}
+.scope-tab.active{background:#315dbd;border-color:#315dbd;color:#fff}.tools{gap:9px}
+.search{min-height:43px;padding:12px 14px;border-radius:11px;background:#f8faff;font-size:12px}
+select{min-height:43px;border-radius:11px;padding:10px 13px}.refresh{min-height:43px;padding:11px 17px;border-radius:11px;background:#315fd5;color:#fff;border:1px solid #315fd5}
+.status{padding:13px 16px;border-radius:13px;background:#fff;border-color:#e7ecf3;font-size:11px}
+.sectionhead{margin:25px 2px 13px}.sectionhead h2{font-size:16px;color:#1d3455}.grid{gap:14px}
+.card{padding:21px;min-height:190px;border:1px solid #e6ebf3;border-radius:18px;background:#fff;box-shadow:0 7px 23px #1d32540b}
+.card:hover{transform:translateY(-3px);border-color:#d5e1f5;box-shadow:0 15px 30px #1d325417}.card h3{font-size:15px;line-height:1.65}
+.tag{background:#edf2fb;color:#49638a}.favorite-btn{border-radius:8px}
+.recommend{padding:24px;border:1px solid #e5eaf2;border-radius:21px;background:#fff;box-shadow:0 10px 30px #1c30520d}
+.rec-head h2{font-size:23px;color:#1b3151}.rec-group{border-radius:15px;background:#fafbfe}
+.feature-intro{padding:31px 33px;border-radius:23px;background:linear-gradient(115deg,#172f56,#2c5eaa 68%,#4e86d4);box-shadow:0 15px 34px #214b8e24}
+.feature-intro h2{font-size:31px}.feature-intro p{font-size:12px}.feature-card{border:1px solid #e5eaf2;border-radius:17px;background:#fff;box-shadow:0 7px 22px #1a30520b}
+.feature-card:hover{border-color:#d6e2f4}.feature-value{color:#2457b2}
+.feature-tools input,.feature-tools select{border-radius:11px}#worldMap{border-radius:14px}
+.map-panel{padding:17px;border-radius:18px;border:1px solid #e5eaf2;background:#fff}
+.stock-terminal{padding:27px;border-radius:22px;border:1px solid #e3e9f2;background:linear-gradient(145deg,#fff,#fbfcff);box-shadow:0 12px 32px #1930530f}
+.stock-topline h2{font-size:28px}.stock-searchbar{border-radius:14px;background:#f7f9fd}.stock-searchbar .refresh{background:#315fd5}
+.stock-hints button{border-radius:9px}.stock-results .feature-card{border-radius:15px}.footer{padding:22px 0;border-top:1px solid #e5eaf2}
+@media(max-width:700px){main.wrap{width:calc(100% - 26px);padding-top:22px}.site-header{height:66px}.site-header .brand{font-size:13px}.site-header .brand small,.header-right .headnote{display:none}.header-live{font-size:8px;padding:7px 9px}
+.hero{min-height:160px;padding:23px 20px;border-radius:19px}.hero:after{right:-170px;opacity:.6}.hero h1{font-size:37px}.today{display:none}
+.feature-nav{top:70px;gap:4px;padding:6px;border-radius:14px;overflow-x:auto;flex-wrap:nowrap}.feature-nav button{white-space:nowrap;padding:11px 13px;font-size:11px}
+.stat{min-width:calc(50% - 7px);padding:14px}.toolbar{padding:12px}.feature-intro{padding:23px;border-radius:19px}.feature-intro h2{font-size:26px}.stock-terminal{padding:18px;border-radius:18px}}
+</style>
 </head>
 <body>
-<header><div class="wrap head"><div class="brand"><div class="logo">N</div> NEWSROOM</div><div class="headnote">CURATED NEWS · LIVE BRIEFING</div></div></header>
+<header class="site-header"><div class="wrap head"><a class="brand" href="#" onclick="window.showPage(\'news\');return false"><div class="logo">N</div><span>NEWSROOM</span><small>GLOBAL BRIEFING</small></a><div class="header-right"><span class="header-live"><i></i> LIVE NEWS DESK</span><span class="headnote">매일 업데이트되는 글로벌 뉴스</span></div></div></header>
 <main class="wrap">
 <section class="hero">
  <div><div class="eyebrow">YOUR DAILY NEWS BRIEFING</div><h1>오늘의 뉴스</h1><div class="subtitle">여러 언론사의 주요 뉴스를 한곳에서 확인하세요.</div></div>
