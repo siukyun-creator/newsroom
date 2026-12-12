@@ -673,17 +673,42 @@ async function fetchSource(source){
  return parseFeed(text,source);
 }
 
-const TRANSLATION_CACHE_KEY="newsroom_title_translations_v1";
+const TRANSLATION_CACHE_KEY="newsroom_title_translations_v2";
 let titleTranslationCache={};
 try{titleTranslationCache=JSON.parse(localStorage.getItem(TRANSLATION_CACHE_KEY)||"{}");}catch{titleTranslationCache={};}
+
+/* 번역투를 줄이고 한국 뉴스 제목에 맞게 문장부호와 표현을 정리 */
+function polishKoreanHeadline(value){
+ let t=String(value||"").replace(/\\s+/g," ").trim();
+ const rules=[
+  [/\\s*\|\\s*/g," · "],
+  [/^번역[:：]\\s*/i,""],
+  [/^속보[:：]\\s*/,""],
+  [/\\s*[。．]+$/g,""],
+  [/\\s+([,，:：;；!?])/g,"$1"],
+  [/([!?]){2,}/g,"$1"],
+  [/\\bAI\\b/gi,"AI"],
+  [/미국의 대통령/g,"미국 대통령"],
+  [/영국의 총리/g,"영국 총리"],
+  [/한국의 대통령/g,"한국 대통령"],
+  [/중국의 국가주석/g,"중국 국가주석"],
+  [/라고 말했습니다/g,"라고 밝혔다"],
+  [/말했다고 말했습니다/g,"밝혔다"],
+  [/할 수 있을까요\\?/g,"가능할까?"],
+  [/무엇을 의미합니까\\?/g,"무엇을 의미할까?"]
+ ];
+ for(const [pattern,sub] of rules)t=t.replace(pattern,sub);
+ return t.replace(/\\s{2,}/g," ").trim();
+}
 async function translateHeadline(title){
  if(titleTranslationCache[title])return titleTranslationCache[title];
  const endpoint="https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ko&dt=t&q="+encodeURIComponent(title);
  const response=await fetch(PROXY+encodeURIComponent(endpoint));
  if(!response.ok)throw Error("번역 서버 응답 오류");
  const data=await response.json();
- const translated=Array.isArray(data?.[0])?data[0].map(part=>part?.[0]||"").join("").trim():"";
- if(!translated)throw Error("번역 결과 없음");
+ const raw=Array.isArray(data?.[0])?data[0].map(part=>part?.[0]||"").join("").trim():"";
+ if(!raw)throw Error("번역 결과 없음");
+ const translated=polishKoreanHeadline(raw);
  titleTranslationCache[title]=translated;
  try{localStorage.setItem(TRANSLATION_CACHE_KEY,JSON.stringify(titleTranslationCache));}catch{}
  return translated;
@@ -696,7 +721,7 @@ async function translateOverseasHeadlines(items){
    const item=targets[next++];
    try{item.title=await translateHeadline(item.title);}catch(error){console.warn("제목 번역 실패:",item.source,item.title,error);}
    done++;
-   if(done%10===0){$("status").textContent="해외 기사 제목 번역 중… "+done+"/"+targets.length;}
+   if(done%10===0){$("status").textContent="해외 기사 제목을 자연스럽게 번역 중… "+done+"/"+targets.length;}
   }
  }
  await Promise.all(Array.from({length:4},()=>worker()));
