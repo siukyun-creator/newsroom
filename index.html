@@ -673,32 +673,38 @@ async function fetchSource(source){
  return parseFeed(text,source);
 }
 
-const TRANSLATION_CACHE_KEY="newsroom_title_translations_v2";
+const TRANSLATION_CACHE_KEY="newsroom_title_translations_v3";
 let titleTranslationCache={};
 try{titleTranslationCache=JSON.parse(localStorage.getItem(TRANSLATION_CACHE_KEY)||"{}");}catch{titleTranslationCache={};}
 
-/* 번역투를 줄이고 한국 뉴스 제목에 맞게 문장부호와 표현을 정리 */
+/* 한국어 뉴스 제목에 맞춘 자연스러운 후처리 */
 function polishKoreanHeadline(value){
- let t=String(value||"").replace(/\\s+/g," ").trim();
+ let t=String(value||"").replace(/\s+/g," ").trim();
  const rules=[
-  [/\\s*\|\\s*/g," · "],
-  [/^번역[:：]\\s*/i,""],
-  [/^속보[:：]\\s*/,""],
-  [/\\s*[。．]+$/g,""],
-  [/\\s+([,，:：;；!?])/g,"$1"],
+  [/\s*\|\s*/g," · "],
+  [/^번역[:：]\s*/i,""],
+  [/^속보[:：]\s*/,""],
+  [/\s*[。．]+$/g,""],
+  [/\s+([,，:：;；!?])/g,"$1"],
   [/([!?]){2,}/g,"$1"],
-  [/\\bAI\\b/gi,"AI"],
   [/미국의 대통령/g,"미국 대통령"],
   [/영국의 총리/g,"영국 총리"],
   [/한국의 대통령/g,"한국 대통령"],
   [/중국의 국가주석/g,"중국 국가주석"],
   [/라고 말했습니다/g,"라고 밝혔다"],
   [/말했다고 말했습니다/g,"밝혔다"],
-  [/할 수 있을까요\\?/g,"가능할까?"],
-  [/무엇을 의미합니까\\?/g,"무엇을 의미할까?"]
+  [/말하고 있습니다/g,"밝혔다"],
+  [/할 것으로 예상됩니다/g,"할 전망입니다"],
+  [/할 것으로 보입니다/g,"할 전망입니다"],
+  [/것으로 나타났습니다/g,"것으로 나타났다"],
+  [/것으로 알려졌습니다/g,"것으로 알려졌다"],
+  [/진행하고 있습니다/g,"진행 중입니다"],
+  [/하고 있습니다/g,"하고 있습니다"],
+  [/할 수 있을까요\?/g,"가능할까?"],
+  [/무엇을 의미합니까\?/g,"무엇을 의미할까?"]
  ];
  for(const [pattern,sub] of rules)t=t.replace(pattern,sub);
- return t.replace(/\\s{2,}/g," ").trim();
+ return t.replace(/\s{2,}/g," ").replace(/^[“”"'‘’]+|[“”"'‘’]+$/g,"").trim();
 }
 async function translateHeadline(title){
  if(titleTranslationCache[title])return titleTranslationCache[title];
